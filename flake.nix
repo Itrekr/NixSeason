@@ -6,12 +6,16 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hyprimateSrc = {
       url = "github:JustinBacher/hyprimate/fd07b6e2d9e66a2d4aff7caec4fee1e2984114c9";
       flake = false;
     };
   };
-  outputs = { self, nixpkgs, home-manager, hyprimateSrc, ... }:
+  outputs = { self, nixpkgs, home-manager, hyprimateSrc, nixos-hardware, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -91,12 +95,26 @@
             };
           };
         };
+      # Only imported by the explicit laptop profile, never by the generic desktop.
+      nixosModules.framework13Pro = { lib, pkgs, ... }: {
+        imports = [ nixos-hardware.nixosModules.framework-intel-core-ultra-series3 ];
+        services.fwupd.enable = true;
+        services.power-profiles-daemon.enable = lib.mkDefault true;
+        services.upower.enable = lib.mkDefault true;
+        services.thermald.enable = lib.mkDefault true;
+        hardware.bluetooth.enable = lib.mkDefault true;
+        zramSwap.enable = lib.mkDefault true;
+        hardware.graphics.enable = true;
+        hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
+        environment.systemPackages = with pkgs; [ powertop libva-utils vulkan-tools pciutils ];
+      };
       apps.${system}.default = { type = "app"; program = "${installer}/bin/seasonal-install"; };
       packages.${system}.default = installer;
       nixosConfigurations = if builtins.pathExists ./local/host.nix then {
         seasonal = nixpkgs.lib.nixosSystem {
           inherit system;
-          modules = [ self.nixosModules.default (./. + "/local/configuration.nix") (./. + "/local/host.nix") ];
+          modules = [ self.nixosModules.default (./. + "/local/configuration.nix") (./. + "/local/host.nix") ]
+            ++ nixpkgs.lib.optional (builtins.pathExists ./local/framework-13-pro) self.nixosModules.framework13Pro;
         };
       } else {};
     };

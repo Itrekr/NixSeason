@@ -4,11 +4,12 @@ set -euo pipefail
 release=${1:?Missing release path}; shift
 mode=${1:-help}
 case "$mode" in
-  help|--help|-h) echo 'Usage: nix run <release-flake> -- install [--build-only] [--no-autologin] [--boot-season SEASON] [--no-boot-splash]'; exit 0;;
+  help|--help|-h) echo 'Usage: nix run <release-flake> -- install [--build-only] [--no-autologin] [--framework-13-pro] [--boot-season SEASON] [--no-boot-splash]'; exit 0;;
   install) shift;;
-  *) echo 'Expected install [--build-only] [--no-autologin] [--boot-season SEASON] [--no-boot-splash]' >&2; exit 2;;
+  *) echo 'Expected install [--build-only] [--no-autologin] [--framework-13-pro] [--boot-season SEASON] [--no-boot-splash]' >&2; exit 2;;
 esac
 build_only=false
+framework13pro=false
 autologin=true
 boot_splash=true
 # Approximate astronomical season for a new northern hemisphere installation.
@@ -17,6 +18,7 @@ boot_season=$(python3 -c 'from datetime import date; m,d=date.today().month,date
 while (( $# )); do
   case "$1" in
     --build-only) build_only=true;;
+    --framework-13-pro) framework13pro=true;;
     --no-autologin) autologin=false;;
     --no-boot-splash) boot_splash=false;;
     --boot-season)
@@ -79,6 +81,9 @@ for f in configuration.nix hardware-configuration.nix; do
 done
 printf '{ ... }: { seasonal.desktop = { enable = true; user = "%s"; hyprimate = false; autologin = %s; }; seasonal.boot = { enable = %s; season = "%s"; }; }\n' "$user" "$autologin" "$boot_splash" "$boot_season" | sudo tee "$candidate/local/host.nix" >/dev/null
 sudo chmod 600 "$candidate/local/host.nix"
+if $framework13pro; then
+  sudo install -m 0600 /dev/null "$candidate/local/framework-13-pro"
+fi
 # Explicit path: flake, so Git staging cannot silently omit generated local files.
 flake="path:$candidate#seasonal"
 # Store the same original pin; don't rewrite or update the lock.

@@ -52,7 +52,6 @@ shape {{
     zindex = 1
 }}
 '''
-        text += label(f'{season.upper()}  /  {phase.upper()}', 13, 135, accent)
         text += label('$TIME', 72, 58)
         text += label('cmd[update:60000] date +"%A, %d %B %Y"', 17, -8)
         text += f'''input-field {{
