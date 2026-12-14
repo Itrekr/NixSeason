@@ -1,0 +1,9 @@
+# Publication checklist — not cleared for upload
+
+This is a deliberately allowlisted source export, not a copy of the running system. Automated checks are incomplete. Do not publish until you have reviewed every included file, lock node and PNG (including metadata) and confirmed you have redistribution rights to all upstream code, assets and modifications. The original source was imported from a private repository; this export does not assert a licence or make that repository public. Add the appropriate licence and attribution after review. Do not assume missing licence files grant permission.
+
+Confirm the export excludes hardware configuration, user identities, tokens, cached quotations, browser profiles, SSH keys, network credentials and work data. Inspect the source manifest, run a local secret scanner such as Gitleaks and manually review matches. A scanner cannot prove there are no secrets. Do not copy this VM's Git history into the new repository. Never add `/etc/nixos/seasonal-managed/local` to the public source. Test in a clean VM before creating a release tag. Verify the encrypted-root boot, single automatic session, password prompt after logout, and alternate TTY recovery. The LUKS-device assertion is not a full encryption audit. Keep Hyprimate disabled until native hardware testing.
+
+Only after review and tests: initialise a new Git repository in this export, stage explicitly reviewed files, review the staged diff and create a public repository with a clean initial commit. Enable secret-scanning/push protection where available. Do not push an unreviewed archive or existing repository history.
+
+Test Plymouth on encrypted VM: correct and incorrect passphrase, retry, Esc console, prior-generation recovery, greetd autologin, normal lock, idle lock and suspend/resume. Do not publish until these work.

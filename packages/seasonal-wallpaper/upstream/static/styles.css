@@ -1,0 +1,1143 @@
+:root {color-scheme:light;--paper:#f6f6f3;--text:#262e2b;--muted:#828782;--line:#e4e6e1;--surface:#fffefa;--accent:#7c927d;--sky-top:#e7e8da;--sky-bottom:#f0dac3;--sun:#ebc493;--hill-back:#b5b5a4;--hill-front:#788a72;--particle:#c8814e; font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body[data-season=spring] {--paper:#f6f8f4;--surface:#ffffff;--text:#27342e;--accent:#739580;--line:#e1e9e0;--sky-top:#e2eae2;--sky-bottom:#f5eadc;--sun:#e9d4a3;--hill-back:#bad1b9;--hill-front:#8baa95;--particle:#f2c9c6;}
+body[data-season=summer] {--paper:#faf8f3;--surface:#fffefa;--text:#31322b;--accent:#a68f56;--line:#eee8dd;--sky-top:#d8e4e0;--sky-bottom:#f6dfac;--sun:#fae5af;--hill-back:#bfc7a0;--hill-front:#8da580;--particle:#f9e9c5;}
+body[data-season=autumn] {--paper:#f8f6f1;--surface:#fffefb;--text:#352f2b;--accent:#aa7858;--line:#eae3d8;--sky-top:#e2e4dd;--sky-bottom:#e9c5a8;--sun:#f5d5a8;--hill-back:#c0ae99;--hill-front:#a48e79;--particle:#aa714b;}
+body[data-season=winter] {--paper:#f4f6f7;--surface:#ffffff;--text:#29333b;--accent:#7a98aa;--line:#e3e8eb;--sky-top:#dce6ed;--sky-bottom:#f3f0ea;--sun:#f8f7e9;--hill-back:#bdcbd2;--hill-front:#a5b7c2;--particle:#ffffff;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {color-scheme:dark;--paper:#171d22;--surface:#212930;--text:#e9ede9;--muted:#a4b0ab;--line:#35423f;--accent:#a9c7bf;--sky-top:#132129;--sky-bottom:#354449;--sun:#e5e7e1;--hill-back:#314949;--hill-front:#223739;--particle:#b9c8d9;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=spring] {--paper:#17251f;--surface:#20332a;--text:#e3f1e7;--muted:#a1c0ad;--line:#324d3f;--accent:#94c29c;--sky-top:#142a2c;--sky-bottom:#426158;--hill-back:#365447;--hill-front:#243f36;--particle:#e0bfda;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=summer] {--paper:#27241c;--surface:#332f23;--text:#f3ebd6;--muted:#c3b38f;--line:#514637;--accent:#dfb66c;--sky-top:#292a30;--sky-bottom:#665448;--hill-back:#555144;--hill-front:#3f4536;--particle:#e0d1a9;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=autumn] {--paper:#261d19;--surface:#352823;--text:#f1e6de;--muted:#c5a99b;--line:#514039;--accent:#d7a17c;--sky-top:#2e262e;--sky-bottom:#705044;--hill-back:#5b413c;--hill-front:#3c3030;--particle:#d6a886;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=winter] {--paper:#161f29;--surface:#1f2c38;--text:#e4edf6;--muted:#a5b6c8;--line:#334453;--accent:#9abaca;--sky-top:#182634;--sky-bottom:#3c5369;--hill-back:#354957;--hill-front:#263747;--particle:#dce7f1;}
+/* Astronomical twilight is deliberately NOT night: distinct seasonal palettes,
+   with dark-mode text and contrast preserved for dawn and dusk. */
+body[data-season=spring][data-phase=dawn] {--paper:#222c37;--surface:#222c37;--sky-top:#1c2641;--sky-bottom:#7c526c;--hill-back:#405065;--hill-front:#2a4444;--accent:#bca8ce;}
+body[data-season=spring][data-phase=dusk] {--paper:#392b32;--surface:#392b32;--sky-top:#2a2b48;--sky-bottom:#9f5f5c;--hill-back:#50454a;--hill-front:#30493d;--accent:#e5a987;}
+body[data-season=summer][data-phase=dawn] {--paper:#302b39;--surface:#302b39;--sky-top:#262544;--sky-bottom:#8a5a72;--hill-back:#4f4c5a;--hill-front:#393f3b;--accent:#c8b6db;}
+body[data-season=summer][data-phase=dusk] {--paper:#44312e;--surface:#44312e;--sky-top:#352a44;--sky-bottom:#b7744d;--hill-back:#645047;--hill-front:#4b4c37;--accent:#f2bb76;}
+body[data-season=autumn][data-phase=dawn] {--paper:#352a35;--surface:#352a35;--sky-top:#28213c;--sky-bottom:#8e556e;--hill-back:#55414b;--hill-front:#392d3b;--accent:#d4abc8;}
+body[data-season=autumn][data-phase=dusk] {--paper:#4a302e;--surface:#4a302e;--sky-top:#37273f;--sky-bottom:#ac5b49;--hill-back:#694e41;--hill-front:#43323a;--accent:#e9a27f;}
+body[data-season=winter][data-phase=dawn] {--paper:#232c3b;--surface:#232c3b;--sky-top:#192341;--sky-bottom:#72587a;--hill-back:#384657;--hill-front:#293648;--accent:#a9bddd;}
+body[data-season=winter][data-phase=dusk] {--paper:#302b3d;--surface:#302b3d;--sky-top:#252947;--sky-bottom:#8b5b7d;--hill-back:#4a415a;--hill-front:#303b4e;--accent:#dbadcb;}
+*{box-sizing:border-box;}
+html{height:100%;overflow:hidden;background:var(--paper);}
+body{height:100vh;height:100dvh;overflow:hidden;margin:0;color:var(--text);background:var(--paper);transition:background 1.5s,color 1.5s;}
+button,input,select{font:inherit;}a{color:inherit;text-decoration:none;}button{cursor:pointer;}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.layout{height:100%;width:100%;min-width:900px;max-width:none;margin:0;padding:0 clamp(24px,3vw,86px);display:grid;grid-template-rows:clamp(48px,6.2vh,84px) minmax(0,1fr) clamp(24px,4vh,45px);}
+.topbar{min-height:0;display:flex;justify-content:space-between;align-items:center;font-size:clamp(11px,.9vw,15px);border-bottom:1px solid var(--line);}
+.home{font-weight:600;letter-spacing:-.01em;}.top-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-variant-numeric:tabular-nums;}.dot-separator{opacity:.5;}
+main{min-height:0;display:grid;grid-template-rows:minmax(0,38fr) minmax(0,45fr) minmax(0,17fr);}
+.season-panel{min-height:0;display:grid;grid-template-columns:34% 66%;border-bottom:1px solid var(--line);align-items:center;overflow:hidden;gap:0;padding:clamp(9px,1.5vh,20px) 0;}
+.season-copy{min-width:0;padding:0 2.8vw 0 0;align-self:center;position:relative;z-index:2;}
+.overline{color:var(--muted);font-size:clamp(11px,.82vw,14px);letter-spacing:.01em;white-space:nowrap;}
+h1{font-size:clamp(56px,5.5vw,111px);letter-spacing:-.075em;line-height:1;font-weight:470;margin:clamp(7px,1.3vh,18px) 0 clamp(14px,2.7vh,37px);}
+.week-status{max-width:440px;margin:0 0 clamp(12px,2.2vh,27px);}
+.week-heading{display:flex;align-items:baseline;justify-content:space-between;gap:11px;margin-bottom:clamp(8px,1.2vh,15px);font-variant-numeric:tabular-nums;}
+.week-heading strong{font-weight:620;font-size:clamp(13px,1.12vw,19px);letter-spacing:-.025em;white-space:nowrap;}
+.week-heading span{font-size:clamp(10px,.77vw,14px);color:var(--muted);white-space:nowrap;}
+.week-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,.3vw,6px);width:100%;height:clamp(4px,.47vh,7px);}
+.week-segment{display:block;border-radius:100px;background:var(--line);transition:background .7s;}
+.week-segment.completed{background:var(--accent);opacity:.45;}.week-segment.current{background:var(--accent);opacity:1;}
+.sun-data{display:flex;align-items:center;gap:clamp(5px,.65vw,12px);color:var(--muted);font-size:clamp(10px,.78vw,14px);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.landscape{height:100%;width:100%;position:relative;overflow:hidden;isolation:isolate;border-radius:clamp(9px,.8vw,16px);background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+.sky-glow{position:absolute;width:84%;height:105%;left:8%;bottom:-30%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);}
+.sun-disc{position:absolute;width:clamp(85px,8.2vw,165px);aspect-ratio:1;border-radius:50%;background:var(--sun);top:18%;left:61%;box-shadow:0 0 56px 14px rgba(250,233,193,.22);animation:orb-breathe 14s ease-in-out infinite alternate;transition:opacity 1.5s;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .sun-disc{display:none;}
+
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 2s;background-image:radial-gradient(1px 1px at 13% 24%,#fff 98%,transparent),radial-gradient(1px 1px at 29% 42%,#fff 98%,transparent),radial-gradient(1px 1px at 59% 20%,#fff 98%,transparent),radial-gradient(1px 1px at 87% 28%,#fff 98%,transparent),radial-gradient(1px 1px at 77% 58%,#fff 98%,transparent);}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .stars{opacity:.65;}
+.cloud{position:absolute;height:17%;width:32%;opacity:.22;background:radial-gradient(ellipse at center,rgba(255,255,255,.47) 0%,rgba(255,255,255,.29) 34%,transparent 75%);border-radius:50%;animation:cloud-drift 48s ease-in-out infinite alternate;transition:opacity 1.4s,background 1.4s;}
+.cloud-a{top:16%;left:-5%;}.cloud-b{top:38%;left:48%;animation-delay:-16s;}.cloud-c{top:3%;left:73%;animation-delay:-27s;}
+.land{z-index:5;position:absolute;width:150%;left:-24%;height:80%;border-radius:49% 49% 0 0/45% 45% 0 0;transition:background 1.4s;}
+.land-far{background:var(--hill-back);top:68%;transform:rotate(-6deg);}.land-near{background:var(--hill-front);top:88%;left:-13%;transform:rotate(5deg);height:80%;}
+.particles,.weather-particles{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none;}
+.particle{position:absolute;top:-15px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:var(--particle);opacity:.65;animation:fall var(--duration) linear var(--delay) infinite;}
+body[data-season=autumn] .particle{border-radius:70% 8% 70% 8%;width:calc(var(--size) + 4px);height:calc(var(--size) + 2px);transform:rotate(25deg);}
+body[data-season=spring] .particle{border-radius:80% 3% 80% 3%;width:calc(var(--size) + 5px);height:calc(var(--size) + 2px);}
+body[data-season=summer] .particle{opacity:.45;}
+body[data-season=winter] .particle{opacity:.75;}
+@keyframes fall{0%{translate:-18px -20px;rotate:0deg;opacity:0;}10%{opacity:.6;}85%{opacity:.6;}100%{translate:70px 120vh;rotate:160deg;opacity:0;}}
+@keyframes orb-breathe{from{translate:0 -4px}to{translate:0 8px}}
+@keyframes cloud-drift{to{transform:translateX(13%)}}
+.weather-readout{position:absolute;top:clamp(16px,1.8vw,32px);right:clamp(17px,2vw,34px);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:rgba(42,51,54,.80);font-variant-numeric:tabular-nums;text-shadow:0 1px 7px rgba(255,255,255,.18);}
+.weather-readout[hidden]{display:none;}
+.weather-readout span:first-child{font-weight:430;font-size:clamp(24px,2.6vw,52px);line-height:1;letter-spacing:-.065em;}
+.weather-readout span:last-child{font-size:clamp(10px,.77vw,14px);font-weight:530;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .weather-readout{color:#e6edf3;text-shadow:0 2px 9px #101f3780;}
+/* Weather acts on the existing seasonal landscape, not on its calendar. */
+body[data-weather=cloudy] .cloud,body[data-weather=rain] .cloud,body[data-weather=storm] .cloud,body[data-weather=snow] .cloud{opacity:.72;background:#f4f4f1;}
+body[data-weather=partly-cloudy] .cloud{opacity:.38;}
+body[data-weather=fog] .cloud{opacity:.74;height:36%;}
+body[data-weather=rain] .sun-disc,body[data-weather=storm] .sun-disc,body[data-weather=cloudy] .sun-disc{opacity:.24;}
+body[data-weather=fog] .sun-disc{opacity:.32;}
+body[data-weather=storm] .weather-haze{opacity:.25;background:rgba(17,24,34,.22);}
+
+
+body[data-weather=clear][data-phase=day] .sunbeams,body[data-weather=partly-cloudy][data-phase=day] .sunbeams{opacity:.46;}
+.sunbeams{position:absolute;z-index:1;inset:-45%;opacity:0;pointer-events:none;transition:opacity 2s;background:conic-gradient(from 0deg at 67% 43%,transparent 0deg,rgba(255,243,191,.16) 12deg,transparent 22deg,rgba(255,250,223,.18) 38deg,transparent 62deg,rgba(255,255,235,.10) 72deg,transparent 92deg);animation:light-breathe 18s ease-in-out infinite alternate;}
+@keyframes light-breathe{to{opacity:.18}}
+.weather-haze{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;background:linear-gradient(0deg,rgba(221,232,227,.6),rgba(229,233,234,.15));transition:opacity 2s;}
+body[data-weather=fog] .weather-haze{opacity:.76;animation:fog-breathe 13s ease-in-out infinite alternate;}
+@keyframes fog-breathe{to{opacity:.51;transform:translateX(1%)}}
+.weather-drop{position:absolute;top:-24%;left:var(--x);animation-delay:var(--delay);animation-duration:var(--duration);animation-timing-function:linear;animation-iteration-count:infinite;pointer-events:none;}
+.weather-drop.rain{height:clamp(13px,1.65vh,27px);width:1px;border-radius:2px;background:linear-gradient(180deg,transparent,rgba(222,237,249,.78));transform:rotate(12deg);animation-name:rain-down;}
+.weather-drop.snow{height:var(--size);width:var(--size);border-radius:50%;background:rgba(255,255,255,.85);animation-name:snow-down;}
+.weather-drop.wind{height:1px;width:clamp(20px,4vw,70px);border-radius:100%;background:linear-gradient(90deg,transparent,rgba(240,242,238,.6),transparent);animation-name:wind-pass;top:var(--y);left:-14%;}
+@keyframes rain-down{to{translate:calc(9vw + 30px) 125vh;}}
+@keyframes snow-down{to{translate:calc(3vw + 20px) 125vh;}}
+@keyframes wind-pass{to{translate:130vw 0;}}
+body[data-windy=true] .cloud{animation-duration:17s;}
+body[data-windy=true] .particle{animation-duration:calc(var(--duration) * .72);}
+body[data-weather=rain] .particles .particle,body[data-weather=storm] .particles .particle{opacity:.15;}
+.storm-glow{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:4;background:linear-gradient(110deg,transparent 40%,rgba(242,248,255,.17) 59%,transparent 90%);}
+body[data-weather=storm] .storm-glow{animation:storm-ambient 23s ease-in-out infinite;}
+/* Intentionally slow, low-contrast illumination; no strobing lightning effect. */
+@keyframes storm-ambient{0%,52%,78%,100%{opacity:0;}60%,70%{opacity:.7;}}
+.directory{min-height:0;display:grid;grid-template-columns:minmax(0,1.66fr) minmax(0,1.06fr) minmax(0,.78fr) minmax(0,.64fr) minmax(0,.91fr);column-gap:clamp(11px,1.6vw,38px);align-content:stretch;padding:clamp(16px,2.1vh,32px) 0;}
+.category{min-width:0;}
+.category h2{font-size:clamp(14px,1.2vw,22px);font-weight:580;letter-spacing:-.038em;margin:0 0 clamp(7px,1vh,15px);white-space:nowrap;}
+.links{border-top:1px solid var(--line);}
+.site-link{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:clamp(27px,3.8vh,52px);padding:4px 1px;font-size:clamp(11px,.93vw,16px);border-bottom:1px solid var(--line);transition:color .2s,padding-left .2s;white-space:nowrap;}
+.site-link::after{content:'↗';font-size:clamp(11px,.9vw,16px);color:var(--muted);opacity:.53;flex:none;}
+.site-link:hover{color:var(--accent);padding-left:6px;}
+.subheading{font-size:clamp(11px,.78vw,14px);margin:clamp(10px,1.5vh,24px) 0 clamp(6px,.8vh,11px);color:var(--muted);font-weight:600;}
+.directory.has-applications{grid-template-columns:minmax(0,1.69fr) minmax(0,.96fr) minmax(0,.72fr) minmax(0,.56fr) minmax(0,.88fr) minmax(0,.70fr);column-gap:clamp(8px,1.2vw,27px)}
+.government-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(10px,1vw,19px);}
+.government-link{min-width:0;min-height:clamp(26px,3.2vh,44px);font-size:clamp(10px,.75vw,14px);}
+.government-link::after{font-size:clamp(10px,.7vw,13px);}
+.access{min-height:0;padding:clamp(7px,1.2vh,19px) 0;border-top:1px solid var(--line);}
+.access-heading{display:flex;justify-content:space-between;gap:20px;align-items:center;}
+.access h2{font-size:clamp(13px,1.02vw,18px);font-weight:580;letter-spacing:-.025em;margin:0 0 clamp(2px,.4vh,6px);}
+.access p{font-size:clamp(10px,.78vw,13px);color:var(--muted);margin:0;line-height:1.5;}
+.secondary-button{border:1px solid var(--line);background:var(--surface);border-radius:10px;color:var(--text);font-size:clamp(11px,.8vw,14px);padding:clamp(7px,1vh,13px) clamp(12px,1.2vw,23px);white-space:nowrap;}
+.secondary-button:hover:not(:disabled){border-color:var(--accent);}.secondary-button:disabled{opacity:.4;cursor:default;}
+.appointment{border:1px solid var(--line);border-radius:9px;background:var(--surface);margin-top:clamp(5px,.8vh,10px);padding:clamp(7px,.8vh,12px) 12px;display:flex;align-items:center;gap:16px;justify-content:space-between;}
+.appointment[hidden]{display:none;}
+.appointment-text{display:flex;flex-direction:column;gap:2px;font-size:clamp(11px,.8vw,14px);}.appointment-text span{font-size:clamp(10px,.72vw,13px);color:var(--muted);}
+.text-button{background:none;border:0;color:var(--muted);font-size:12px;}.text-button:hover{color:var(--text);}
+footer{min-height:0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(10px,.72vw,13px);color:var(--muted);}
+dialog{border:1px solid var(--line);border-radius:17px;background:var(--surface);color:var(--text);width:min(420px,calc(100% - 28px));max-height:calc(100dvh - 36px);overflow:auto;padding:28px 30px 30px;box-shadow:0 28px 95px rgba(0,0,0,.19);}
+dialog::backdrop{background:rgba(13,22,29,.52);}.dialog-top{display:flex;justify-content:space-between;align-items:center;}
+dialog h2{font-size:23px;font-weight:570;letter-spacing:-.04em;margin:0;}.close-button{background:transparent;border:0;color:var(--muted);font-size:26px;line-height:1;}
+.dialog-description{font-size:13px;color:var(--muted);line-height:1.65;margin:16px 0 25px;}form{display:flex;flex-direction:column;}
+label{font-size:12px;font-weight:600;margin-bottom:9px;}input,select{width:100%;background:var(--paper);border:1px solid var(--line);color:var(--text);padding:12px 13px;border-radius:9px;margin-bottom:18px;font-size:13px;}
+.form-hint{font-size:11px;line-height:1.5;color:var(--muted);margin:0 0 18px;}.form-error{font-size:12px;color:#c44b42;margin:0 0 12px;}
+.primary-button{background:var(--text);border:0;border-radius:9px;color:var(--paper);padding:14px;font-weight:600;font-size:12px;margin-top:5px;}
+/* Always use the desktop grid in kiosk mode: scale typography/spacing instead of
+   stacking categories and creating vertical page scrolling. */
+@media(max-width:1200px){.layout{padding:0 26px}.directory{column-gap:12px;grid-template-columns:1.6fr 1fr .78fr .61fr .88fr}.government-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.government-link{min-height:clamp(23px,2.9vh,32px);}.category h2{font-size:14px}.site-link{font-size:12px}.government-link{font-size:10px}}
+@media(max-width:1200px){.directory.has-applications{grid-template-columns:1.64fr 1fr .7fr .57fr .89fr .64fr;column-gap:8px}}
+@media(max-height:800px){main{grid-template-rows:minmax(0,34fr) minmax(0,48fr) minmax(0,18fr);}.season-panel{padding:9px 0}h1{font-size:clamp(49px,4.8vw,78px);margin:6px 0 15px}.week-status{margin-bottom:12px}.directory{padding:14px 0}.category h2{margin-bottom:7px}.subheading{margin:10px 0 6px}.sun-data{font-size:11px}}
+@media(max-height:660px){main{grid-template-rows:minmax(0,30fr) minmax(0,50fr) minmax(0,20fr);}.directory{padding:8px 0}.category h2{margin-bottom:4px}.site-link{min-height:25px}.government-link{min-height:23px}.season-panel{padding:6px 0}.week-heading{margin-bottom:7px}h1{font-size:50px}.access{padding:6px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Two quiet control zones in the fixed viewport; the URL directory still fits. */
+.access{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.5fr);align-items:center;gap:clamp(15px,2vw,40px)}
+.access-left{min-width:0;align-self:center}
+.vpn-panel{min-width:0;padding-left:clamp(12px,1.6vw,30px);border-left:1px solid var(--line);align-self:center}
+.vpn-top{display:flex;align-items:baseline;gap:clamp(8px,1vw,18px);font-size:clamp(11px,.9vw,16px);margin-bottom:clamp(5px,.7vh,10px)}
+.vpn-top strong{font-weight:600}.vpn-top span{color:var(--muted);font-size:clamp(10px,.74vw,13px)}
+.vpn-actions{display:flex;align-items:center;gap:clamp(5px,.65vw,12px);flex-wrap:nowrap}
+.vpn-actions .secondary-button{padding:clamp(5px,.6vh,9px) clamp(6px,.9vw,17px)}
+.vpn-actions select{width:clamp(90px,9vw,165px);padding:clamp(5px,.65vh,9px) 6px;margin:0;font-size:clamp(10px,.73vw,12px)}
+.vpn-lock{white-space:nowrap;font-size:clamp(10px,.74vw,13px);font-weight:450;margin:0;display:flex;align-items:center;gap:4px}
+.vpn-lock input{width:14px;height:14px;padding:0;margin:0;accent-color:var(--accent)}
+.vpn-status-line{min-height:17px;display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--muted);font-size:clamp(9px,.64vw,12px)}
+.vpn-setup{border:0;background:transparent;color:var(--accent);padding:0;white-space:nowrap;font-size:inherit}
+#vpn-error{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:1150px){.access{grid-template-columns:38% 62%;gap:10px}.vpn-panel{padding-left:10px}.vpn-actions{gap:4px}.vpn-top{margin-bottom:4px}.vpn-actions select{width:100px}.vpn-lock input{width:12px;height:12px}}
+@media(max-height:800px){.vpn-top{margin-bottom:3px}.vpn-status-line{min-height:14px}.vpn-actions .secondary-button{padding:5px 7px}.access{padding:6px 0}}
+
+/* Physical sun/moon positions are updated by /api/ambient every 15 seconds. */
+.sun-disc,.moon-disc{transform:translate(-50%,-50%);z-index:2;transition:opacity 1.5s;}
+.sun-disc[hidden],.moon-disc[hidden]{display:none!important}
+.moon-disc{position:absolute;width:clamp(42px,4.5vw,82px);height:auto;opacity:.64;pointer-events:none;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .moon-disc{opacity:.95}
+.moon-shadow{fill:#253044;stroke:rgba(233,240,250,.15);stroke-width:.8}
+.moon-lit{fill:#e9e9dc;}
+body[data-weather=rain] .moon-disc,body[data-weather=storm] .moon-disc,body[data-weather=cloudy] .moon-disc{opacity:.2}
+body[data-weather=fog] .moon-disc{opacity:.28}
+
+/* The hill foreground must occlude celestial discs near the local horizon. */
+.land-far{z-index:5}.land-near{z-index:6}
+
+/* Page background is set by the server before first paint. */
+html:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=spring]{background:#17251f}
+html:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=summer]{background:#27241c}
+html:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=autumn]{background:#261d19}
+html:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=winter]{background:#161f29}
+
+
+/* v15: one continuous seasonal sky, quiet translucent reading surfaces. */
+html,body { background:var(--sky-top); }
+body { --glass:rgba(253,253,249,.88); --glass-edge:rgba(52,57,52,.18);
+       --hero-ink:#20302d; --hero-muted:#40534d; --read-ink:#23332f; }
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) { --glass:rgba(21,27,27,.88); --glass-edge:rgba(239,229,215,.22);
+       --hero-ink:#fbf0e4; --hero-muted:#e8d5c1; --read-ink:#f5ede6; }
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=spring] { --glass:rgba(16,41,32,.9); --hero-ink:#f2fbf0; --hero-muted:#c5dbc7; }
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=summer] { --glass:rgba(49,39,23,.9); --hero-ink:#fff0d4; --hero-muted:#eed4a4; }
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=autumn] { --glass:rgba(52,35,30,.88); --hero-ink:#ffede0; --hero-muted:#ead0b9; }
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-season=winter] { --glass:rgba(23,37,52,.91); --hero-ink:#edf5ff; --hero-muted:#c3d4e6; }
+body .landscape {position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;
+ box-shadow:none;z-index:0;pointer-events:none;transition:none;}
+body .landscape .land-far{top:74%;height:100%;}
+body .landscape .land-near{top:91%;height:100%;}
+body .landscape .weather-readout {top:11%;right:clamp(26px,4vw,94px);}
+body .landscape .sky-glow {left:-10%;width:100%;}
+.layout {position:relative;z-index:1; grid-template-rows:clamp(44px,6vh,75px) minmax(0,1fr) clamp(25px,4vh,42px);padding:0 clamp(26px,3.6vw,84px);}
+.topbar {color:var(--hero-ink);border:0;text-shadow:0 1px 20px rgba(255,255,255,.2);}
+.topbar .top-right {color:var(--hero-muted);}
+main {grid-template-rows:minmax(0,40fr) minmax(0,42fr) minmax(0,18fr);gap:clamp(8px,1.3vh,18px);}
+.season-panel {display:flex;align-items:center;border:0;padding:clamp(12px,1.7vh,22px) 0;min-height:0;overflow:hidden;}
+.season-copy {min-width:0;width:min(63%,1020px);padding:0;align-self:center;color:var(--hero-ink);text-shadow:0 1px 25px rgba(255,255,255,.12);}
+.season-copy .overline {color:var(--hero-muted);font-weight:580;letter-spacing:.02em;}
+.quote-trigger{display:block;text-align:left;max-width:100%;width:100%;border:0;background:transparent;
+ padding:clamp(5px,1vh,14px) 0 clamp(6px,1.6vh,22px);color:var(--hero-ink);cursor:pointer;}
+.quote-trigger:hover .quote-attribution{text-decoration:underline;text-underline-offset:4px;}
+.quote-trigger:focus-visible{outline:2px solid var(--hero-ink);border-radius:4px;outline-offset:5px;}
+.quote-text{font-size:clamp(24px,2.7vw,55px);line-height:1.16;letter-spacing:-.046em;font-weight:490;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;
+ max-width:100%;text-wrap:balance;overflow-wrap:anywhere;}
+.quote-attribution{font-size:clamp(11px,.89vw,16px);font-weight:560;display:block;color:var(--hero-muted);
+ margin-top:clamp(7px,.9vh,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.week-status{width:min(465px,95%);max-width:none;margin:0 0 clamp(6px,1.2vh,15px);}
+.week-heading strong{color:var(--hero-ink);font-size:clamp(13px,1.1vw,18px);}
+.week-heading span,.sun-data{color:var(--hero-muted);}
+.week-segment{background:rgba(22,40,34,.19);}
+.week-segment.completed {background:var(--hero-ink);opacity:.43;}
+.week-segment.current {background:var(--hero-ink);}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .week-segment {background:rgba(255,255,255,.17);}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .week-segment.completed {background:var(--hero-ink);opacity:.55;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .week-segment.current {background:var(--hero-ink);opacity:1;}
+.directory {min-height:0;align-items:stretch;align-content:stretch;
+ padding:clamp(11px,1.5vh,24px) clamp(15px,1.8vw,35px);
+ border:1px solid var(--glass-edge);border-radius:clamp(12px,1.2vw,20px);
+ background:var(--glass);color:var(--read-ink);}
+.directory .category h2{color:var(--read-ink);}
+.directory .site-link{color:var(--read-ink);}
+.directory .site-link:hover{color:var(--accent);}
+.directory .links,.directory .site-link{border-color:var(--glass-edge);}
+.directory .site-link::after{color:var(--hero-muted);}
+.directory .subheading {color:var(--muted);}
+.access{min-height:0;padding:clamp(8px,1.2vh,17px) clamp(16px,1.8vw,32px);
+ background:var(--glass);color:var(--read-ink);
+ border:1px solid var(--glass-edge);border-radius:clamp(12px,1.2vw,20px);}
+.access .vpn-panel{border-color:var(--glass-edge);}
+.access p,.access .vpn-top span,.access .vpn-status-line{color:var(--muted);}
+.access .secondary-button,.access select {background:rgba(255,255,255,.13);color:var(--read-ink);border-color:var(--glass-edge);}
+footer{color:var(--hero-muted);border:0;}
+#quote-dialog .form-hint a {text-decoration:underline;text-underline-offset:3px;}
+/* Decorative scene stays behind interactive content without intercepting clicks. */
+@media(max-height:800px){main{grid-template-rows:minmax(0,38fr) minmax(0,44fr) minmax(0,18fr);}
+ .quote-text{font-size:clamp(22px,2.6vw,40px);-webkit-line-clamp:3;line-clamp:3;}
+ .directory{padding:10px 15px}.access{padding:7px 15px}.season-panel{padding:6px 0}}
+@media(max-height:670px){main{grid-template-rows:minmax(0,35fr) minmax(0,47fr) minmax(0,18fr);}
+ .quote-text{font-size:24px;-webkit-line-clamp:3;line-clamp:3;}}
+
+@media(max-width:1100px){
+ .directory .government-link{min-height:19px;padding:2px 1px;}
+ .directory .subheading{margin:8px 0 4px;}
+}
+
+/* Physical-only network settings, visually subordinate to the portal. */
+.wifi-launch{border:1px solid currentColor;color:inherit;background:transparent;border-radius:999px;
+  padding:6px 12px;font-size:clamp(10px,.72vw,13px);cursor:pointer;white-space:nowrap;}
+.wifi-launch[hidden],#wifi-form[hidden]{display:none!important;}
+.wifi-launch:hover{background:rgba(255,255,255,.15);}
+.wifi-actions{display:flex;gap:10px;margin-bottom:14px;}
+.wifi-networks{display:grid;gap:5px;max-height:min(34vh,300px);overflow:auto;margin-bottom:16px;}
+.wifi-network{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);color:var(--text);padding:10px 12px;text-align:left;}
+.wifi-network:hover{border-color:var(--accent);}
+.wifi-detail{color:var(--muted);font-size:11px;}
+#wifi-dialog .form-hint{margin-top:12px;}
+
+/* v19 celestial corridor + twilight + visible, low-cost weather foreground. */
+.layout {grid-template-rows:clamp(40px,5.4vh,60px) minmax(0,1fr) clamp(18px,2.4vh,26px);}
+main {grid-template-rows:minmax(0,42fr) minmax(0,43fr) minmax(0,15fr);gap:clamp(9px,1.6vh,20px);}
+@media(max-height:800px){main {grid-template-rows:minmax(0,40fr) minmax(0,45fr) minmax(0,15fr);}}
+@media(max-height:670px){main {grid-template-rows:minmax(0,37fr) minmax(0,47fr) minmax(0,16fr);}}
+.access{padding-top:clamp(5px,.65vh,9px);padding-bottom:clamp(5px,.65vh,9px);}
+.access-heading p{margin-block:3px;}
+footer{line-height:1.1;font-size:clamp(10px,.65vw,12px);}
+/* Celestial bodies stay in the clear right-hand space above the directory. */
+body .landscape .sun-disc,body .landscape .moon-disc {
+ z-index:9;transition:opacity 1.4s,top 2s,left 2s;pointer-events:none;
+ filter:none;transform:translate(-50%,-50%);
+}
+body .landscape .sun-disc{width:clamp(62px,7.1vw,132px);height:auto;aspect-ratio:1;
+ box-shadow:0 0 0 10px rgba(250,226,172,.10),0 0 52px 24px rgba(250,221,155,.23);}
+body .landscape .moon-disc{width:clamp(52px,5.4vw,99px);opacity:.96;
+ filter:drop-shadow(0 0 12px rgba(238,241,240,.23));}
+body[data-phase=dawn] {--sky-top:#7f9fa9;--sky-bottom:#f1caa6;
+ --hero-ink:#20333c;--hero-muted:#34525c;--glass:rgba(251,248,242,.91);--read-ink:#26322f;}
+body[data-phase=dusk] {--sky-top:#6a7289;--sky-bottom:#e9a97e;
+ --hero-ink:#f8ebdf;--hero-muted:#fff1df;--glass:rgba(39,36,44,.91);--read-ink:#fff0e5;
+ --glass-edge:rgba(245,226,207,.25);--muted:#ead6c5;}
+/* Season-specific dawn/dusk tints, keeping twilight legible. */
+body[data-season=spring][data-phase=dawn]{--sky-top:#92b7ac;--sky-bottom:#f6d8bd;}
+body[data-season=summer][data-phase=dawn]{--sky-top:#829fb0;--sky-bottom:#f6d5a0;}
+body[data-season=autumn][data-phase=dawn]{--sky-top:#8796a5;--sky-bottom:#edb894;}
+body[data-season=winter][data-phase=dawn]{--sky-top:#8898b3;--sky-bottom:#e8c5b4;}
+body[data-season=spring][data-phase=dusk]{--sky-top:#657e84;--sky-bottom:#cc9b97;}
+body[data-season=summer][data-phase=dusk]{--sky-top:#6b6687;--sky-bottom:#eca875;}
+body[data-season=autumn][data-phase=dusk]{--sky-top:#63556c;--sky-bottom:#dd957c;}
+body[data-season=winter][data-phase=dusk]{--sky-top:#4f657f;--sky-bottom:#b47f83;}
+body[data-phase=dusk] .directory,body[data-phase=dusk] .access {color:var(--read-ink);}
+body[data-phase=dusk] .site-link,body[data-phase=dusk] .category h2{color:var(--read-ink);}
+body[data-phase=dusk] .week-segment{background:rgba(255,255,255,.22);}
+body[data-phase=dusk] .week-segment.current{background:var(--hero-ink);}
+body[data-phase=dusk] .week-segment.completed{background:var(--hero-ink);opacity:.6;}
+body[data-phase=dusk] .moon-disc{opacity:.15;}
+body[data-phase=dawn] .stars,body[data-phase=dusk] .stars{opacity:.18;}
+body[data-phase=dusk] .sun-disc{background:#ffd5a2;}
+body[data-phase=dawn] .sun-disc{background:#ffe3b2;}
+/* A separate, transparent pointer-events:none layer crosses the quote. */
+.sky-foreground{position:fixed;left:0;right:0;top:0;height:43vh;z-index:3;overflow:hidden;
+ pointer-events:none;contain:layout paint;}
+.sky-foreground .passing-cloud{position:absolute;top:24%;left:-30%;height:36%;width:32%;
+ opacity:0;background:radial-gradient(ellipse at center,rgba(247,246,239,.62),rgba(241,243,243,.22) 52%,transparent 73%);
+ animation:foreground-cloud 56s linear -24s infinite;will-change:transform;}
+body[data-weather=partly-cloudy] .passing-cloud{opacity:.25;}
+body[data-weather=cloudy] .passing-cloud,body[data-weather=rain] .passing-cloud,
+body[data-weather=snow] .passing-cloud{opacity:.36;}
+body[data-weather=fog] .passing-cloud{opacity:.5;}
+body[data-weather=storm] .passing-cloud{opacity:.24;}
+@keyframes foreground-cloud {to{transform:translate3d(430%,0,0);}}
+.sky-foreground .weather-particles{position:absolute;inset:0;z-index:1;overflow:hidden;}
+.sky-foreground .weather-drop{top:-20%;will-change:transform;animation-fill-mode:both;}
+.sky-foreground .weather-drop.rain{background:linear-gradient(180deg,transparent,rgba(191,220,233,.7));}
+.sky-foreground .weather-drop.snow{background:rgba(249,249,251,.75);}
+.sky-foreground .weather-drop.wind{background:linear-gradient(90deg,transparent,rgba(239,243,239,.5),transparent);}
+@keyframes rain-down{to{transform:translate3d(9vw,75vh,0) rotate(12deg);}}
+@keyframes snow-down{to{transform:translate3d(3vw,65vh,0);}}
+@keyframes wind-pass{to{transform:translate3d(130vw,0,0);}}
+/* Avoid layout-bound translate/rotate animation for seasonal particles as well. */
+@keyframes fall{0%{transform:translate3d(-18px,-20px,0) rotate(0);opacity:0;}
+ 10%,85%{opacity:.6;}100%{transform:translate3d(70px,120vh,0) rotate(160deg);opacity:0;}}
+@media(prefers-reduced-motion:reduce){.sky-foreground .passing-cloud,.sky-foreground .weather-drop{animation:none!important;}}
+
+/* v20: top-bar shutdown control; no additional animated paint effects. */
+.power-launch{border:1px solid currentColor;color:inherit;background:transparent;border-radius:999px;
+  padding:6px 11px;font-size:clamp(10px,.72vw,13px);cursor:pointer;white-space:nowrap;}
+.power-launch:hover{background:rgba(255,255,255,.15)}
+.power-launch[hidden]{display:none!important}
+.power-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:670px){.power-launch span{display:none}}
+
+/* v22: shared physical celestial geometry; do not paint the expensive full scene
+   with CSS filters, backdrop-filter, or a separately positioned sunbeam layer. */
+html[data-phase=day]{color-scheme:light}
+html:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){color-scheme:dark}
+.celestial{position:absolute;z-index:2;width:clamp(112px,10.2vw,200px);aspect-ratio:1;
+  transform:translate(-50%,-50%);pointer-events:none;transition:left 1.5s linear,top 1.5s linear}
+.celestial[hidden],.celestial .sun-disc[hidden],.celestial .moon-disc[hidden]{display:none!important}
+.celestial .sun-disc{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%;
+  transform:none;animation:none;opacity:1!important;box-shadow:0 0 30px 6px rgba(250,221,171,.17);
+  background:var(--sun);z-index:2}
+.celestial .moon-disc{position:absolute;left:25%;top:25%;width:50%;height:50%;
+  transform:none;animation:none;opacity:1!important;z-index:2}
+.celestial .sunbeams{position:absolute;width:320%;height:320%;inset:auto;
+  left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;
+  background:repeating-conic-gradient(from -7deg,rgba(255,234,184,.16) 0deg,
+    rgba(255,234,184,.07) 7deg,transparent 17deg,transparent 32deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 15%,#000 24%,#000 39%,transparent 68%);
+  mask-image:radial-gradient(circle,transparent 0 15%,#000 24%,#000 39%,transparent 68%);
+  opacity:0;animation:none;transition:opacity 1s;pointer-events:none}
+body[data-phase=day][data-weather=clear] .celestial[data-orb=sun] .sunbeams,
+body[data-phase=day][data-weather=partly-cloudy] .celestial[data-orb=sun] .sunbeams{opacity:.58}
+body[data-weather=cloudy] .celestial,body[data-weather=rain] .celestial,
+body[data-weather=storm] .celestial,body[data-weather=fog] .celestial{opacity:.84}
+/* Fuzzy cumulus silhouettes made of five different radial lobes, not ellipses.
+   The same diffuse multi-lobe technique is used for the passing cloud. */
+body{--cloud-rgb:237,237,231;--cloud-strength:.36}
+body[data-season=spring]{--cloud-rgb:223,240,225}
+body[data-season=summer]{--cloud-rgb:248,239,220}
+body[data-season=autumn]{--cloud-rgb:233,217,199}
+body[data-season=winter]{--cloud-rgb:222,231,238}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){--cloud-rgb:109,127,139;--cloud-strength:.19}
+body[data-season=spring]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){--cloud-rgb:101,142,131}
+body[data-season=summer]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){--cloud-rgb:145,127,116}
+body[data-season=autumn]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){--cloud-rgb:135,113,117}
+body[data-season=winter]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]){--cloud-rgb:107,127,150}
+.cloud,.sky-foreground .passing-cloud{
+  height:20%;width:37%;border-radius:0;
+  background:
+    radial-gradient(ellipse 23% 31% at 17% 72%,rgba(var(--cloud-rgb),.75),transparent 100%),
+    radial-gradient(ellipse 25% 46% at 34% 51%,rgba(var(--cloud-rgb),.72),transparent 100%),
+    radial-gradient(ellipse 27% 52% at 53% 44%,rgba(var(--cloud-rgb),.8),transparent 100%),
+    radial-gradient(ellipse 26% 37% at 74% 60%,rgba(var(--cloud-rgb),.66),transparent 100%),
+    radial-gradient(ellipse 32% 24% at 52% 76%,rgba(var(--cloud-rgb),.53),transparent 100%);
+  opacity:var(--cloud-strength);filter:none;box-shadow:none;
+  transition:opacity 1.4s;}
+body[data-weather=clear] .cloud{opacity:calc(var(--cloud-strength) * .65)}
+body[data-weather=partly-cloudy] .cloud{opacity:var(--cloud-strength)}
+body[data-weather=cloudy] .cloud,body[data-weather=rain] .cloud,
+body[data-weather=storm] .cloud,body[data-weather=snow] .cloud{opacity:calc(var(--cloud-strength) * 2.1)}
+body[data-weather=fog] .cloud{height:30%;opacity:calc(var(--cloud-strength) * 1.6)}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .cloud{opacity:calc(var(--cloud-strength) * 1.25)}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk])[data-weather=clear] .cloud{opacity:.11}
+.sky-foreground .passing-cloud{height:41%;width:32%;opacity:0!important;}
+body[data-weather=partly-cloudy] .sky-foreground .passing-cloud{opacity:.15!important}
+body[data-weather=cloudy] .sky-foreground .passing-cloud,
+body[data-weather=rain] .sky-foreground .passing-cloud,
+body[data-weather=snow] .sky-foreground .passing-cloud{opacity:.20!important}
+body[data-weather=storm] .sky-foreground .passing-cloud,
+body[data-weather=fog] .sky-foreground .passing-cloud{opacity:.14!important}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .sky-foreground .passing-cloud{opacity:.09!important}
+/* Soft ink contrast despite atmospheric effects. All real text is above clouds. */
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .weather-readout{color:#f2ece6;
+  text-shadow:0 2px 12px rgba(15,16,21,.86)}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .sky-foreground{opacity:.64}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .season-copy{
+  text-shadow:0 2px 15px rgba(15,16,21,.72)}
+/* Civil twilight keeps its seasonal sky, but the content and native controls
+   take the corresponding season's dark palette. */
+body[data-season=spring][data-phase=dawn]{--sky-top:#29474a;--sky-bottom:#a47b72}
+body[data-season=summer][data-phase=dawn]{--sky-top:#343d53;--sky-bottom:#ad8063}
+body[data-season=autumn][data-phase=dawn]{--sky-top:#3a3548;--sky-bottom:#a16b57}
+body[data-season=winter][data-phase=dawn]{--sky-top:#2d4055;--sky-bottom:#896d71}
+body[data-season=spring][data-phase=dusk]{--sky-top:#233c3a;--sky-bottom:#77585b}
+body[data-season=summer][data-phase=dusk]{--sky-top:#302d48;--sky-bottom:#90634f}
+body[data-season=autumn][data-phase=dusk]{--sky-top:#342b39;--sky-bottom:#8a594c}
+body[data-season=winter][data-phase=dusk]{--sky-top:#24344a;--sky-bottom:#675366}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .directory,
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .access{color:var(--read-ink)}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .site-link,
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) .category h2{color:var(--read-ink)}
+
+/* Keep explicit night selectors for pre-paint fallback and v21 diagnostics. */
+html[data-phase=night][data-season=autumn]{background:#261d19}
+html[data-phase=night][data-season=spring]{background:#17251f}
+html[data-phase=night][data-season=summer]{background:#27241c}
+html[data-phase=night][data-season=winter]{background:#161f29}
+
+
+/* v23: A continuous, full-viewport sky without a hard horizon/divider.
+   The previous landscape hill masks and passing-cloud layer are retired. */
+body .landscape {
+  background: linear-gradient(180deg,
+    var(--sky-top) 0%,
+    color-mix(in srgb, var(--sky-top) 77%, var(--sky-bottom) 23%) 29%,
+    color-mix(in srgb, var(--sky-top) 43%, var(--sky-bottom) 57%) 63%,
+    var(--sky-bottom) 100%);
+}
+body .landscape .land {display:none!important;}
+body .landscape .sky-glow {opacity:.35;}
+body .sky-foreground .passing-cloud{display:none!important;}
+
+/* Soft, transparent SVG silhouettes. No rectangular background, opacity
+   compositing panel, or clipped gradient masks can produce white boxes. */
+body {--cloud-rgb:231,232,228;--cloud-visible:.28;}
+body[data-season=spring]{--cloud-rgb:220,236,228;}
+body[data-season=summer]{--cloud-rgb:249,237,216;}
+body[data-season=autumn]{--cloud-rgb:233,218,204;}
+body[data-season=winter]{--cloud-rgb:226,236,241;}
+body:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {--cloud-rgb:97,113,131;--cloud-visible:.20;}
+body[data-season=spring]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {--cloud-rgb:112,148,133;}
+body[data-season=summer]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {--cloud-rgb:149,136,123;}
+body[data-season=autumn]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {--cloud-rgb:143,117,121;}
+body[data-season=winter]:is([data-phase=night],[data-phase=dawn],[data-phase=dusk]) {--cloud-rgb:111,132,152;}
+body .landscape svg.cloud {
+  position:absolute;z-index:2;display:block;box-sizing:border-box;
+  width:clamp(360px,39vw,760px);height:auto;aspect-ratio:580/240;
+  border:0;border-radius:0;background:none!important;box-shadow:none!important;
+  overflow:visible;filter:none;pointer-events:none;
+  opacity:var(--cloud-visible);transition:opacity 1.5s ease;
+  animation:cloud-drift 70s ease-in-out infinite alternate;
+}
+body .landscape svg.cloud .cloud-halo {
+  fill:rgba(var(--cloud-rgb),.70);filter:blur(16px);
+}
+body .landscape svg.cloud .cloud-core {
+  fill:rgba(var(--cloud-rgb),.38);filter:blur(7px);
+}
+body .landscape svg.cloud-a{left:-12%;top:9%;}
+body .landscape svg.cloud-b{left:41%;top:33%;animation-delay:-22s;}
+body .landscape svg.cloud-c{left:71%;top:2%;animation-delay:-39s;}
+body[data-weather=clear] .landscape svg.cloud{opacity:.12;}
+body[data-weather=partly-cloudy] .landscape svg.cloud{opacity:.37;}
+body[data-weather=cloudy] .landscape svg.cloud,
+body[data-weather=rain] .landscape svg.cloud,
+body[data-weather=snow] .landscape svg.cloud{opacity:.70;}
+body[data-weather=storm] .landscape svg.cloud{opacity:.57;}
+body[data-weather=fog] .landscape svg.cloud{opacity:.45;}
+body[data-phase=night][data-weather=cloudy] .landscape svg.cloud,
+body[data-phase=night][data-weather=rain] .landscape svg.cloud,
+body[data-phase=night][data-weather=snow] .landscape svg.cloud{opacity:.32;}
+body[data-phase=dawn][data-weather=cloudy] .landscape svg.cloud,
+body[data-phase=dusk][data-weather=cloudy] .landscape svg.cloud{opacity:.35;}
+body[data-phase=night][data-weather=clear] .landscape svg.cloud{opacity:.08;}
+
+/* Fixed right-hand corridor: left of temperature, right of quotation.
+   Never set the orb's left/top from weather or astronomy in JavaScript. */
+body .landscape .celestial {
+  position:absolute;z-index:4;
+  left:74%;top:clamp(150px,23vh,270px);
+  width:clamp(104px,10vw,170px);height:auto;aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  opacity:1!important;transition:none;
+  pointer-events:none;
+}
+body .landscape .celestial[hidden]{display:none!important;}
+body .landscape .celestial .sun-disc {
+  position:absolute;inset:23%;top:23%;left:23%;
+  width:54%;height:54%;aspect-ratio:1;
+  border-radius:50%;background:var(--sun);
+  transform:none!important;opacity:1!important;
+  box-shadow:0 0 22px 5px rgba(254,220,165,.24);
+  animation:none;filter:none;
+  z-index:2;
+}
+body .landscape .celestial .moon-disc {
+  position:absolute;top:20%;left:20%;width:60%;height:60%;
+  transform:none!important;opacity:1!important;
+  filter:drop-shadow(0 0 9px rgba(247,239,213,.16));
+  z-index:2;animation:none;
+}
+body .landscape .celestial .sun-disc[hidden],
+body .landscape .celestial .moon-disc[hidden] {display:none!important;}
+body[data-phase=dawn] .landscape .celestial .moon-disc,
+body[data-phase=dusk] .landscape .celestial .moon-disc {opacity:.5!important;}
+body[data-phase=night] .landscape .celestial .moon-disc {opacity:1!important;}
+body .landscape .celestial .sunbeams {
+  position:absolute;top:50%;left:50%;inset:auto;
+  width:205%;height:205%;z-index:0;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,234,179,.20) 0deg,
+    rgba(255,234,179,.08) 9deg,
+    transparent 17deg,transparent 30deg);
+  mask-image:radial-gradient(circle,transparent 0 21%,#000 26%,#000 39%,transparent 67%);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 21%,#000 26%,#000 39%,transparent 67%);
+  opacity:0!important;animation:none!important;
+}
+body[data-phase=day] .landscape .celestial[data-orb=sun] .sunbeams {opacity:.77!important;}
+body:not([data-phase=day]) .landscape .celestial .sunbeams{display:none!important;}
+
+/* v25: align the ray disc with the sun itself. In v24, `inset:auto`
+   overrode top:50%/left:50% and sent the rays to their static position.
+   The ray gradient and mask now share one 50%/50% centre. */
+body .landscape .celestial .sunbeams {
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  background-position:center;
+  transform-origin:center center;
+}
+
+/* v25: text is fitted by app.js after quote loads and on resize.
+   Remove v24's four-line clipping and never add an ellipsis. */
+body .season-copy .quote-text {
+  display:block;
+  -webkit-line-clamp:unset;
+  line-clamp:unset;
+  -webkit-box-orient:initial;
+  overflow:visible;
+  text-overflow:clip;
+  max-height:none;
+  height:auto;
+  white-space:normal;
+}
+
+@media(max-width:700px){
+  body .landscape .celestial{left:78%;top:22vh;width:95px;}
+  body .landscape svg.cloud-b{left:54%;}
+}
+@media(prefers-reduced-motion:reduce){body .landscape svg.cloud{animation:none!important;}}
+
+/* The v19 dawn palette used light panels. Override it for both twilight
+   phases so controls, directory, and text remain legible on the dark sky. */
+body[data-phase=dawn],body[data-phase=dusk] {
+  --glass:rgba(32,30,34,.87);
+  --glass-edge:rgba(249,231,218,.20);
+  --read-ink:#f6ede6;
+  --hero-ink:#fbf0e7;
+  --hero-muted:#e7d2c3;
+  --muted:#c9b5a8;
+}
+body[data-season=spring]:is([data-phase=dawn],[data-phase=dusk]) {--glass:rgba(20,43,38,.88);--read-ink:#eaf4ea;}
+body[data-season=summer]:is([data-phase=dawn],[data-phase=dusk]) {--glass:rgba(47,39,31,.89);--read-ink:#f6ebd6;}
+body[data-season=autumn]:is([data-phase=dawn],[data-phase=dusk]) {--glass:rgba(48,35,34,.89);--read-ink:#f9eee7;}
+body[data-season=winter]:is([data-phase=dawn],[data-phase=dusk]) {--glass:rgba(26,38,51,.9);--read-ink:#edf3f9;}
+/* Grey-tinted daytime cloud bodies stand apart from the pale sky without
+   the flat white blocks of the previous version. */
+body[data-phase=day][data-season=spring]{--cloud-rgb:196,211,201;}
+body[data-phase=day][data-season=summer]{--cloud-rgb:219,210,195;}
+body[data-phase=day][data-season=autumn]{--cloud-rgb:206,201,195;}
+body[data-phase=day][data-season=winter]{--cloud-rgb:195,208,220;}
+
+
+/* v24 — one uninterrupted painted sky. The old sky-glow box started 25%
+   down the viewport; its visible top edge caused a horizontal colour seam.
+   The separate 43vh weather foreground also cut effects off mid-screen.
+   Both DOM layers have been removed in v24. */
+body .landscape {
+  position:fixed;inset:0;width:100%;height:100%;
+  background:linear-gradient(to bottom,var(--sky-top) 0%,var(--sky-bottom) 100%)!important;
+  background-attachment:scroll;
+  overflow:hidden;
+}
+/* These protect the scene if a browser displays older cached markup. */
+body .landscape .sky-glow,body .sky-foreground{display:none!important;}
+
+/* Continuous compositor-friendly traversal, starting and ending entirely
+   outside the viewport so the loop reset cannot jump across visible space.
+   Clouds are distinct SVG paths; nothing painted behind them is rectangular. */
+@keyframes kiosk-cloud-cross {
+  from{transform:translate3d(-70vw,0,0);}
+  to{transform:translate3d(115vw,0,0);}
+}
+body .landscape svg.cloud {
+  left:0;
+  width:clamp(360px,39vw,760px);
+  height:auto;
+  border:none;border-radius:0;
+  background:transparent!important;
+  animation-name:kiosk-cloud-cross;
+  animation-duration:90s;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
+  animation-direction:normal;
+  animation-fill-mode:both;
+  will-change:transform;
+}
+body .landscape svg.cloud-a{top:3%;left:0;animation-duration:82s;animation-delay:-24s;}
+body .landscape svg.cloud-b{top:28%;left:0;animation-duration:105s;animation-delay:-75s;}
+body .landscape svg.cloud-c{top:7%;left:0;animation-duration:94s;animation-delay:-61s;}
+body .landscape svg.cloud-d{top:47%;left:0;animation-duration:112s;animation-delay:-43s;width:clamp(280px,32vw,620px);}
+body .landscape svg.cloud-e{top:21%;left:0;animation-duration:97s;animation-delay:-89s;width:clamp(330px,35vw,650px);}
+body[data-windy=true] .landscape svg.cloud-a{animation-duration:45s;}
+body[data-windy=true] .landscape svg.cloud-b{animation-duration:52s;}
+body[data-windy=true] .landscape svg.cloud-c{animation-duration:47s;}
+body[data-windy=true] .landscape svg.cloud-d{animation-duration:55s;}
+body[data-windy=true] .landscape svg.cloud-e{animation-duration:50s;}
+
+/* Weather drops now span the full sky instead of being clipped at 43vh. */
+body .landscape .weather-particles {
+  position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none;
+}
+body .landscape .weather-drop {
+  position:absolute;top:-20%;animation-fill-mode:both;will-change:transform;
+}
+body .landscape .weather-drop.rain {
+  background:linear-gradient(180deg,transparent,rgba(191,220,233,.7));
+}
+body .landscape .weather-drop.snow {background:rgba(249,249,251,.75);}
+body .landscape .weather-drop.wind {
+  top:var(--y);left:-14%;
+  background:linear-gradient(90deg,transparent,rgba(239,243,239,.5),transparent);
+}
+@keyframes rain-down{from{transform:translate3d(0,0,0) rotate(12deg);}to{transform:translate3d(9vw,140vh,0) rotate(12deg);}}
+@keyframes snow-down{from{transform:translate3d(0,0,0);}to{transform:translate3d(3vw,145vh,0);}}
+@keyframes wind-pass{from{transform:translate3d(0,0,0);}to{transform:translate3d(130vw,0,0);}}
+@media(prefers-reduced-motion:reduce){
+  body .landscape svg.cloud,body .landscape .weather-drop{animation:none!important;will-change:auto;}
+  /* When animations are disabled, place a few clouds in the sky deliberately. */
+  body .landscape svg.cloud-a{transform:translate3d(9vw,0,0);}
+  body .landscape svg.cloud-b{transform:translate3d(55vw,0,0);}
+  body .landscape svg.cloud-c{transform:translate3d(78vw,0,0);}
+  body .landscape svg.cloud-d{transform:translate3d(33vw,0,0);}
+  body .landscape svg.cloud-e{transform:translate3d(-5vw,0,0);}
+}
+
+/* Clouds must remain legible on light skies without becoming white slabs. */
+body[data-phase=day][data-season=spring]{--cloud-rgb:155,176,167;}
+body[data-phase=day][data-season=summer]{--cloud-rgb:177,177,167;}
+body[data-phase=day][data-season=autumn]{--cloud-rgb:160,167,173;}
+body[data-phase=day][data-season=winter]{--cloud-rgb:159,177,192;}
+body .landscape svg.cloud .cloud-halo{fill:rgba(var(--cloud-rgb),.48);filter:blur(14px);}
+body .landscape svg.cloud .cloud-core{fill:rgba(var(--cloud-rgb),.56);filter:blur(5px);}
+body[data-weather=clear] .landscape svg.cloud{opacity:.18;}
+body[data-weather=partly-cloudy] .landscape svg.cloud{opacity:.54;}
+body[data-weather=cloudy] .landscape svg.cloud,
+body[data-weather=rain] .landscape svg.cloud,
+body[data-weather=snow] .landscape svg.cloud{opacity:.84;}
+body[data-phase=night][data-weather=cloudy] .landscape svg.cloud,
+body[data-phase=night][data-weather=rain] .landscape svg.cloud,
+body[data-phase=night][data-weather=snow] .landscape svg.cloud{opacity:.30;}
+/* Only the stars breathe; celestial bodies retain the fixed v23 location. */
+@keyframes kiosk-star-twinkle{from{opacity:.42;}to{opacity:.70;}}
+body[data-phase=night] .landscape .stars{animation:kiosk-star-twinkle 9s ease-in-out infinite alternate;}
+
+/* Seasonal Kiosk v29: weather, cloud and seasonal visuals. */
+
+/* Cloud coverage is object count, never opacity-only simulation. */
+body .landscape svg.cloud[data-active="false"] {display:none!important;}
+body .landscape svg.cloud[data-active="true"] {display:block!important;z-index:5;}
+body[data-weather="clear"] .landscape svg.cloud{display:none!important;opacity:0!important;}
+body .landscape svg.cloud .cloud-halo{fill:rgba(var(--cloud-rgb),.78);filter:blur(13px);}
+body .landscape svg.cloud .cloud-core{fill:rgba(var(--cloud-rgb),.73);filter:blur(5px);}
+/* Bright soft clouds on a daylight sky, separate nighttime palette. */
+body[data-phase="day"]{--cloud-rgb:250,252,250;}
+body[data-phase="day"][data-season="summer"]{--cloud-rgb:255,252,243;}
+body[data-phase="day"][data-season="autumn"]{--cloud-rgb:250,247,241;}
+body[data-phase="day"][data-season="winter"]{--cloud-rgb:249,252,255;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"]){--cloud-rgb:104,125,137;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-season="spring"]{--cloud-rgb:101,142,132;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-season="summer"]{--cloud-rgb:149,137,130;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-season="autumn"]{--cloud-rgb:143,116,120;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-season="winter"]{--cloud-rgb:112,132,152;}
+body[data-weather="rain"]{--cloud-rgb:110,129,143;}
+body[data-weather="storm"]{--cloud-rgb:67,79,98;}
+body[data-weather="snow"][data-phase="day"]{--cloud-rgb:221,227,231;}
+body[data-weather="fog"]{--cloud-rgb:212,220,218;}
+body[data-weather="fog"]:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"]){--cloud-rgb:134,146,155;}
+body[data-weather="partly-cloudy"] .landscape svg.cloud[data-active="true"]{opacity:.74;}
+body[data-weather="cloudy"] .landscape svg.cloud[data-active="true"]{opacity:.85;}
+body[data-weather="rain"] .landscape svg.cloud[data-active="true"]{opacity:.83;}
+body[data-weather="storm"] .landscape svg.cloud[data-active="true"]{opacity:.90;}
+body[data-weather="fog"] .landscape svg.cloud[data-active="true"]{opacity:.56;}
+body[data-weather="snow"] .landscape svg.cloud[data-active="true"]{opacity:.73;}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-weather="partly-cloudy"] .landscape svg.cloud[data-active="true"]{opacity:.62;}
+/* The body is behind the cloud layer, intentionally and consistently. */
+body .landscape .celestial{z-index:4!important;}
+body .landscape .stars{z-index:1;}
+body .landscape .particles{z-index:6;}
+body .landscape .weather-particles{z-index:7;}
+body .landscape .weather-haze{z-index:8;}
+body .landscape .storm-glow{display:none!important;}
+body .landscape .weather-readout{z-index:11;}
+body[data-phase="day"][data-season="spring"]{--sun:#fff0ba;}
+body[data-phase="day"][data-season="spring"] .celestial .sun-disc{box-shadow:0 0 46px 16px rgba(255,235,161,.5);}
+body[data-phase="day"][data-season="spring"] .celestial .sunbeams{background:repeating-conic-gradient(from 0deg,rgba(255,248,190,.42) 0deg,rgba(255,248,190,.16) 10deg,transparent 19deg,transparent 31deg);}
+body[data-phase="day"][data-season="spring"] .celestial[data-orb="sun"] .sunbeams{opacity:.98!important;}
+/* Rain must be legible in daytime, not pale drops on a pale gradient. */
+body[data-weather="rain"][data-phase="day"] .weather-drop.rain{
+ width:2px;height:clamp(17px,2.3vh,37px);
+ background:linear-gradient(180deg,transparent,rgba(41,75,98,.76));
+}
+body[data-weather="storm"][data-phase="day"] .weather-drop.rain{
+ width:2.7px;height:clamp(25px,3.5vh,53px);
+ background:linear-gradient(180deg,transparent,rgba(164,203,225,.86));
+}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"])[data-weather="rain"] .weather-drop.rain{
+ background:linear-gradient(180deg,transparent,rgba(190,215,231,.68));width:1.8px;
+}
+body[data-weather="storm"] .weather-drop.rain{
+ width:2.7px;height:clamp(25px,3.5vh,53px);
+ background:linear-gradient(180deg,transparent,rgba(181,211,232,.88));
+}
+body .weather-drop.wind{height:2px;width:clamp(50px,6vw,115px);background:linear-gradient(90deg,transparent,rgba(119,155,172,.60),transparent);}
+body:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"]):not(.lightning-flash) .weather-drop.wind,
+body[data-weather="storm"]:not(.lightning-flash) .weather-drop.wind{background:linear-gradient(90deg,transparent,rgba(223,232,237,.6),transparent);}
+
+/* Storm is a genuinely dark palette even in daylight; seasonal colours survive. */
+body[data-weather="storm"]{
+ color-scheme:dark;
+ --glass:rgba(23,33,41,.91);--glass-edge:rgba(229,238,246,.24);
+ --hero-ink:#f2f4f5;--hero-muted:#cad5d8;--read-ink:#edf2f3;
+ --text:#eaf0f3;--muted:#afc0c9;--line:#3e5262;
+ --sky-top:#1a293b;--sky-bottom:#4f606b;
+}
+body[data-weather="storm"][data-season="spring"]{
+ --glass:rgba(19,46,41,.92);--sky-top:#132f36;--sky-bottom:#526f63;
+ --hero-ink:#ecf9e9;--read-ink:#f0f7f0;
+}
+body[data-weather="storm"][data-season="summer"]{
+ --glass:rgba(38,41,43,.91);--sky-top:#242b43;--sky-bottom:#585f66;
+ --hero-ink:#f7f1dc;--read-ink:#fcf5e9;
+}
+body[data-weather="storm"][data-season="autumn"]{
+ --glass:rgba(42,31,37,.92);--sky-top:#252735;--sky-bottom:#625257;
+ --hero-ink:#f9e8e0;--read-ink:#f9eee6;
+}
+body[data-weather="storm"][data-season="winter"]{
+ --glass:rgba(23,34,48,.93);--sky-top:#172d40;--sky-bottom:#4c6072;
+ --hero-ink:#e9f4fa;--read-ink:#edf3f9;
+}
+body[data-weather="storm"] .celestial .sunbeams{opacity:0!important;}
+/* A physically separate continuous sky gradient crossfades in front of the dark sky.
+   It has no clipped horizon line or half-viewport edge. */
+body .landscape::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+ background:linear-gradient(180deg,var(--flash-sky-top,#dae8f0),var(--flash-sky-bottom,#fff0db));
+ transition:opacity .16s ease-in-out;}
+body[data-weather="storm"][data-season="spring"]{--flash-sky-top:#c1dad4;--flash-sky-bottom:#f0e8d4;}
+body[data-weather="storm"][data-season="summer"]{--flash-sky-top:#cad7e6;--flash-sky-bottom:#f8e9c1;}
+body[data-weather="storm"][data-season="autumn"]{--flash-sky-top:#d2d7df;--flash-sky-bottom:#e7d3c3;}
+body[data-weather="storm"][data-season="winter"]{--flash-sky-top:#d5e0ed;--flash-sky-bottom:#edf1f4;}
+body[data-weather="storm"].lightning-flash .landscape::after{opacity:.96;}
+body[data-weather="storm"].lightning-flash{
+ color-scheme:light;--cloud-rgb:137,145,154;
+ --glass:rgba(253,254,251,.92);--glass-edge:rgba(72,83,86,.25);
+ --hero-ink:#26363d;--hero-muted:#46565d;--read-ink:#23343c;
+ --text:#27343d;--muted:#52606a;--line:#d6dedc;
+}
+body[data-weather="storm"].lightning-flash .weather-readout{color:#25343b;text-shadow:0 1px 7px #fff9;}
+body[data-weather="storm"].lightning-flash .topbar,
+body[data-weather="storm"].lightning-flash .season-copy{
+ text-shadow:0 1px 9px #fffa;}
+body .directory,body .access,body .season-copy,body .topbar,body .weather-readout{
+ transition:background-color .15s ease-out,color .15s ease-out,border-color .15s ease-out;
+}
+body .landscape svg.cloud .cloud-core,body .landscape svg.cloud .cloud-halo{
+ transition:fill .17s ease-out;
+}
+/* Deep all-screen fog; intentionally passes over both celestial bodies.
+   Oversized inset prevents any clipped edge from appearing on screen. */
+body[data-weather="fog"] .landscape .weather-haze{
+ position:absolute;inset:-14% -12% -14% -12%;width:auto;height:auto;
+ opacity:.84;z-index:9;overflow:hidden;pointer-events:none;
+ background:
+  radial-gradient(ellipse 62% 46% at 20% 24%,rgba(235,240,236,.86),transparent 96%),
+  radial-gradient(ellipse 68% 52% at 76% 54%,rgba(218,227,229,.74),transparent 100%),
+  radial-gradient(ellipse 58% 42% at 52% 78%,rgba(231,236,232,.54),transparent 94%),
+  linear-gradient(180deg,rgba(209,222,227,.46),rgba(224,230,226,.71));
+ animation:fog-drift-v27 19s ease-in-out infinite alternate;
+}
+body[data-weather="fog"] .landscape .celestial{filter:blur(.35px) saturate(.88);}
+body[data-weather="fog"] .landscape svg.cloud[data-active="true"]{opacity:.48!important;}
+body[data-weather="fog"]:is([data-phase="night"],[data-phase="dawn"],[data-phase="dusk"]) .weather-haze{
+ opacity:.83;filter:none;
+ background:
+  radial-gradient(ellipse 66% 50% at 24% 28%,rgba(154,164,174,.62),transparent 92%),
+  radial-gradient(ellipse 70% 54% at 74% 58%,rgba(171,179,188,.42),transparent 100%),
+  linear-gradient(180deg,rgba(128,149,161,.62),rgba(175,183,181,.7));
+}
+@keyframes fog-drift-v27 {from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,0,0)}}
+
+/* Seasonal texture, independent of actual precipitation. */
+body[data-season="winter"] .landscape .particle{display:none!important;}
+body .landscape .particle{will-change:transform;}
+body[data-season="autumn"] .landscape .particle{
+ display:block;width:calc(var(--size) + 4px);height:calc(var(--size) + 3px);
+ border-radius:70% 9% 65% 11%;background:var(--particle);opacity:.74;
+ animation-name:autumn-leaf-v27;transform-origin:center;
+}
+@keyframes autumn-leaf-v27{
+ 0%{transform:translate3d(var(--leaf-x0,-18px),-40px,0) rotate(0deg);opacity:0}
+ 10%{opacity:.84}
+ 48%{transform:translate3d(var(--leaf-x1,40px),54vh,0) rotate(180deg);opacity:.72}
+ 88%{opacity:.68}
+ 100%{transform:translate3d(var(--leaf-x2,96px),116vh,0) rotate(430deg);opacity:0}
+}
+body[data-season="spring"] .landscape .particle{
+ display:block;width:var(--size);height:var(--size);border-radius:50%;
+ background:rgba(247,243,200,.88);box-shadow:0 0 4px rgba(247,236,163,.35);
+ opacity:.8;animation-name:spring-pollen-v27;
+}
+@keyframes spring-pollen-v27{
+ 0%{transform:translate3d(var(--spring-x0,-18vw),0,0);opacity:0}
+ 12%{opacity:.8}
+ 52%{transform:translate3d(var(--spring-x1,45vw),var(--spring-y1,8px),0);opacity:.8}
+ 88%{opacity:.66}
+ 100%{transform:translate3d(var(--spring-x2,112vw),var(--spring-y2,-12px),0);opacity:0}
+}
+body[data-season="summer"] .landscape .particle{
+ display:block;width:var(--size);height:var(--size);border-radius:50%;
+ background:rgba(255,236,169,.74);box-shadow:0 0 10px rgba(255,238,163,.43);
+ opacity:.55;animation-name:summer-heat-v26;
+}
+@keyframes summer-heat-v26{
+ 0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.52}
+ 50%{transform:translate3d(12px,-50vh,0);opacity:.48}
+ 100%{transform:translate3d(-11px,-115vh,0);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-weather="fog"] .landscape .weather-haze{animation:none!important;}
+ body .landscape .particle{animation:none!important;}
+ body .landscape svg.cloud{animation:none!important;}
+}
+/* Correct precedence over the v25 per-season daylight cloud declarations. */
+body[data-phase="day"] .landscape{--cloud-rgb:251,252,249;}
+body[data-phase="day"][data-season="summer"] .landscape{--cloud-rgb:255,252,241;}
+body[data-phase="day"][data-season="autumn"] .landscape{--cloud-rgb:251,247,239;}
+body[data-phase="day"][data-season="winter"] .landscape{--cloud-rgb:248,252,255;}
+body[data-weather="rain"] .landscape{--cloud-rgb:106,125,137;}
+body[data-weather="storm"] .landscape{--cloud-rgb:65,77,91;}
+body[data-weather="snow"] .landscape{--cloud-rgb:210,222,232;}
+body[data-weather="fog"] .landscape{--cloud-rgb:184,197,203;}
+body[data-weather="storm"].lightning-flash .landscape{--cloud-rgb:134,148,157;}
+body[data-weather="storm"] .landscape .weather-readout{
+  color:#eff4f6!important;text-shadow:0 2px 9px rgba(0,0,0,.55)!important;
+}
+body[data-weather="storm"].lightning-flash .landscape .weather-readout{
+ color:#26353d!important;text-shadow:0 1px 6px rgba(255,255,255,.65)!important;
+}
+/* This must beat the very specific v25 body[season][phase] rules. */
+body[data-weather="rain"] .landscape{--cloud-rgb:106,125,137!important;}
+body[data-weather="storm"] .landscape{--cloud-rgb:65,77,91!important;}
+body[data-weather="fog"] .landscape{--cloud-rgb:184,197,203!important;}
+body[data-weather="snow"] .landscape{--cloud-rgb:211,222,232!important;}
+body[data-weather="storm"].lightning-flash .landscape{--cloud-rgb:134,148,157!important;}
+
+
+/* v28: high wind turns the autumn leaves into fast, tumbling crosswind flight.
+   All translate coordinates and rotations are supplied by addParticles(). */
+body[data-season="autumn"] .landscape .particle{
+ animation-name:autumn-leaf-v28;
+ animation-timing-function:linear;
+ backface-visibility:visible;
+ will-change:transform;
+}
+@keyframes autumn-leaf-v28{
+  0% {transform:translate3d(var(--leaf-x0),var(--leaf-y0),0) rotate(0deg) rotateY(0deg) rotateX(0deg);opacity:0}
+  8% {opacity:.8}
+  31% {transform:translate3d(var(--leaf-x1),var(--leaf-y1),0) rotate(var(--leaf-rot1)) rotateY(160deg) rotateX(35deg);opacity:.84}
+  68% {transform:translate3d(var(--leaf-x2),var(--leaf-y2),0) rotate(var(--leaf-rot2)) rotateY(310deg) rotateX(-40deg);opacity:.75}
+  92% {opacity:.65}
+  100% {transform:translate3d(var(--leaf-x3),var(--leaf-y3),0) rotate(var(--leaf-rot3)) rotateY(540deg) rotateX(25deg);opacity:0}
+}
+/* Fully overcast and storm conditions occlude both celestial bodies.
+   Ordinary rain hides the sun only; the moon retains its night-time rules. */
+body:is([data-weather="cloudy"],[data-weather="storm"]) .landscape .celestial,
+body[data-weather="rain"] .landscape .celestial[data-orb="sun"]{
+ display:none!important;
+}
+
+/* v30: inline vector shutdown control and three bookings */
+.power-launch svg{display:inline-block;vertical-align:-3px;flex:none;stroke:currentColor;}
+.appointment{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;}
+.booking-entry{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);}
+.booking-entry .appointment-text{min-width:0;max-width:24vw;}
+.booking-entry .appointment-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#booking-counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);margin-left:6px;white-space:nowrap;}
+/* Keep all three appointments accessible in compact viewport layouts. */
+.appointment{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+.booking-entry{flex:0 0 auto;max-width:min(380px,75vw);}
+.booking-entry .appointment-text{max-width:min(190px,33vw);}
+
+
+/* v31: Make all three temporary website grants fit INSIDE the existing
+   left-hand bottom control. Never force the bottom bar to grow. */
+.access { min-width:0; overflow:hidden; }
+.access-left {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-self:stretch;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.access-left.has-bookings { justify-content:flex-start; }
+.access-left.has-bookings .access-heading { flex:0 0 auto; min-height:0; gap:7px; }
+.access-left.has-bookings .access-heading > div { min-width:0; }
+/* When the list is populated, the dialog carries the longer explanation.
+   The counter remains immediately visible in the heading. */
+.access-left.has-bookings .access-heading p { display:none; }
+.access-left.has-bookings h2 { margin:0; font-size:clamp(11px,.84vw,15px); white-space:nowrap; }
+.access-left.has-bookings #schedule-open {
+  font-size:clamp(9px,.7vw,12px);
+  padding:clamp(3px,.38vh,6px) clamp(6px,.65vw,11px);
+}
+#booking-counter {
+  font-size:.85em;
+  display:inline;
+  margin-left:4px;
+  vertical-align:baseline;
+}
+/* Each booking becomes one compact ROW, rather than a horizontally scrolling
+   set of cards. Grid minimums make even very long hostnames shrink properly. */
+.access .appointment:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  align-items:stretch;
+  justify-items:stretch;
+  grid-auto-rows:min-content;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  overflow-x:hidden;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+  gap:clamp(2px,.35vh,5px);
+  margin:clamp(2px,.35vh,5px) 0 0;
+  padding:0 1px 0 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.access .booking-entry {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:clamp(3px,.5vw,8px);
+  align-items:center;
+  padding:clamp(2px,.3vh,4px) clamp(5px,.5vw,9px);
+  border-radius:clamp(5px,.55vw,8px);
+  border:1px solid var(--glass-edge,var(--line));
+  background:color-mix(in srgb,var(--surface) 62%,transparent);
+}
+.access .booking-entry .appointment-text {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+  width:100%;
+  max-width:none;
+  overflow:hidden;
+}
+.access .booking-entry .appointment-text strong {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  white-space:normal;
+  max-width:100%;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-overflow:ellipsis;
+  font-size:clamp(9px,.7vw,12px);
+  line-height:1.12;
+  font-weight:600;
+}
+.access .booking-entry .appointment-text span {
+  display:block;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:clamp(8px,.62vw,11px);
+  line-height:1.14;
+}
+.access .booking-entry :is(.text-button,.active-link) {
+  min-width:0;
+  max-width:96px;
+  white-space:nowrap;
+  flex:none;
+  font-size:clamp(9px,.67vw,12px);
+  line-height:1.1;
+  padding:3px 2px;
+  margin:0;
+  border-radius:5px;
+}
+.access .booking-entry .active-link {
+  border:1px solid var(--glass-edge,var(--line));
+  padding:clamp(3px,.35vh,5px) clamp(4px,.4vw,7px);
+}
+/* Height-constrained displays: keep every booking visible without making the
+   controls collide with the header, VPN panel, or the lower edge. */
+@media (max-height:850px) {
+  .access-left.has-bookings .access-heading { margin-bottom:0; }
+  .access-left.has-bookings h2 { font-size:clamp(10px,.8vw,13px); }
+  .access .booking-entry {padding:2px 5px;}
+  .access .booking-entry .appointment-text strong {
+    display:block;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:clamp(9px,.68vw,11px);
+  }
+  .access .booking-entry .appointment-text span {display:none;}
+  .access .booking-entry .appointment-text strong {line-height:1.05;}
+  .access .booking-entry :is(.text-button,.active-link) {
+    font-size:9px;line-height:1; padding:1px 2px;
+  }
+}
+@media (max-height:650px) {
+  .access .appointment:not([hidden]) {gap:2px;margin-top:2px;}
+  .access .booking-entry .appointment-text span {display:none;}
+  .access .booking-entry {padding:1px 4px;}
+  .access .booking-entry :is(.text-button,.active-link) {padding:1px 2px;}
+  .access-left.has-bookings #schedule-open {padding:3px 6px;}
+}
+@media (max-width:1100px) {
+  .access .booking-entry .appointment-text strong {font-size:9px;}
+  .access .booking-entry .appointment-text span {font-size:9px;}
+  .access .booking-entry {gap:3px;padding-left:4px;padding-right:4px;}
+}
+
+/* Standard desktop screens also favour a compact single-line hostname so all
+   three rows remain visible without scrolling the existing bar. */
+@media (max-height:1200px) {
+  .access .booking-entry .appointment-text strong {
+    display:block;
+    -webkit-line-clamp:unset;
+    line-clamp:unset;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}
+@media (min-height:851px) and (max-height:1200px) {
+  .access .appointment:not([hidden]) {gap:3px;margin-top:2px;}
+  .access .booking-entry {padding:2px 6px;}
+  .access .booking-entry .appointment-text strong {font-size:11px;line-height:1.06;}
+  .access .booking-entry .appointment-text span {font-size:10px;line-height:1.08;}
+  .access .booking-entry :is(.text-button,.active-link) {padding:1px 2px;}
+}
+
+/* v34: compact bottom-bar spacing only; nothing about policy or weather. */
+@media (min-width: 900px) {
+  .access-left.has-bookings .access-heading { gap: 5px; }
+  .access .appointment:not([hidden]) { gap: clamp(2px, .28vh, 4px); }
+  .access .booking-entry { column-gap: clamp(3px, .37vw, 6px); }
+}
+.access .booking-entry .appointment-text strong { overflow-wrap: anywhere; }
+.access .booking-entry .appointment-text { min-width: 0; }
+
+
+/* v36: pre-drawn three-slot scheduler; never expands the fixed bottom control. */
+.access-left .access-heading { flex:0 0 auto; min-height:0; }
+.access-left .access-heading > div { min-width:0; }
+.access-left .access-heading p { display:none; }
+.access-left .access-heading h2 { margin:0; font-size:clamp(11px,.86vw,15px); }
+.access .appointment, .access .appointment:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  flex:1 1 auto; height:100%; min-height:0; min-width:0;
+  max-height:100%; overflow:hidden;
+  padding:0; margin:clamp(3px,.35vh,5px) 0 0;
+  gap:clamp(2px,.35vh,5px); border:0; background:transparent;
+}
+.access .booking-entry {
+  min-height:0; min-width:0; height:100%; max-width:100%;
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; column-gap:clamp(4px,.5vw,8px);
+  padding:clamp(1px,.2vh,4px) clamp(5px,.5vw,9px);
+  overflow:hidden;
+}
+.access .booking-entry .appointment-text strong {
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  overflow-wrap:normal; font-size:clamp(9px,.70vw,12px);
+}
+.access .booking-entry .appointment-text span {font-size:clamp(8px,.59vw,10px);}
+.access .booking-entry .booking-placeholder {
+  font-size:clamp(9px,.67vw,12px); font-weight:500;
+  color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.access .booking-entry.booking-slot-empty {
+  border-style:dashed;
+  background:color-mix(in srgb,var(--surface) 40%,transparent);
+}
+.access .booking-entry .slot-schedule {
+  margin:0; border-radius:6px; padding:clamp(2px,.24vh,5px) clamp(5px,.5vw,9px);
+  font-size:clamp(9px,.67vw,12px); line-height:1.04;
+}
+@media(max-height:850px) {
+  .access .booking-entry .appointment-text span {display:none;}
+  .access .booking-entry .slot-schedule {padding:1px 5px;}
+}
+@media(max-height:650px) {
+  .access .booking-entry {padding:1px 4px;}
+  .access .booking-entry .appointment-text strong {font-size:9px;line-height:1;}
+  .access .booking-entry .slot-schedule {font-size:9px;line-height:1;padding:1px 4px;}
+  .access .appointment, .access .appointment:not([hidden]) {gap:2px;margin-top:2px;}
+}
+
+/* v45: compact Bluetooth manager, scaled like the existing Wi-Fi dialog. */
+.bluetooth-device {display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid var(--line);padding:9px 4px;min-width:0;}
+.bluetooth-device-name {display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:.92rem;}
+.bluetooth-device-name .wifi-detail{font-size:.74rem;opacity:.8;}
+.bluetooth-device-actions{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;}
+.bluetooth-device-actions button{font-size:.79rem;padding:6px 10px;}
+#bluetooth-dialog{max-width:min(540px,calc(100vw - 28px));}
+#bluetooth-devices{max-height:min(48vh,420px);overflow-y:auto;}
+#bluetooth-launch{max-width:210px;}
+#bluetooth-state{display:inline-block;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;}
+@media(max-width:680px){.bluetooth-device{align-items:flex-start;flex-direction:column;}}
+#bluetooth-launch[hidden]{display:none!important;}
+@media(max-width:960px){.topbar .top-right{gap:6px;}#bluetooth-state{display:none;}}
+
+/* v46: show the requested URL rather than replacing it with the hostname.
+   Keep the three booking slots compact and show the complete URL on hover. */
+.access .booking-entry .active-link {display:block;max-width:clamp(72px,10vw,170px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

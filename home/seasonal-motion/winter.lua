@@ -1,0 +1,11 @@
+-- Winter native motion profile. No shaders or third-party plugins.
+hl.config({ animations = { enabled = true }, decoration = { wobble = { enabled = false, mesh = 8, stiffness = 250, damping = 30, mass = 1, intensity = 0.0 } } })
+hl.animation({ leaf = "windows", enabled = true, speed = 2.1, bezier = "seasonalIce" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.9, bezier = "seasonalIce", style = "popin 93%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.8, bezier = "seasonalSnap", style = "popin 78%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.1, bezier = "seasonalIce" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.6, bezier = "seasonalFade" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.8, bezier = "seasonalFade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2.1, bezier = "seasonalIce", style = "fade" })
+hl.animation({ leaf = "workspacesIn", enabled = true, speed = 2.1, bezier = "seasonalIce", style = "fade" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.1, bezier = "seasonalIce", style = "fade" })

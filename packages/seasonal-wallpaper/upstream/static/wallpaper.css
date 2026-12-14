@@ -1,0 +1,79 @@
+/* The kiosk's sky and animation CSS remains in styles.css; only its portal UI is replaced. */
+html, body{height:100%;width:100%;overflow:hidden;user-select:none;pointer-events:none;}
+body .layout.wallpaper-layout{min-width:0;max-width:none;height:100%;position:fixed;inset:0;z-index:12;
+  display:flex;flex-direction:column;gap:0;padding:clamp(28px,4.5vh,70px) clamp(34px,5vw,100px) clamp(18px,3vh,50px);
+  background:transparent;pointer-events:none;}
+body .layout .topbar{flex-shrink:0;display:flex;gap:30px;justify-content:space-between;border:0;
+  padding:0;color:var(--hero-muted);font-size:clamp(13px,.9vw,18px);letter-spacing:.025em;}
+body .layout .top-right{white-space:nowrap;}
+body .layout main{flex:1;display:flex;align-items:center;min-height:0;width:100%;}
+body .layout .season-panel{width:100%;height:auto;min-height:0;border:0;display:flex;
+  overflow:visible;align-items:center;padding:0;}
+body .layout .season-copy{position:relative;width:min(50vw,1100px);max-width:1100px;min-width:0;
+  align-self:auto;padding:0;color:var(--hero-ink);text-shadow:0 2px 20px rgba(0,0,0,.1);}
+body .layout .quote-trigger{cursor:default;display:block;max-width:100%;width:100%;border:0;padding:clamp(10px,1.4vh,19px) 0 clamp(10px,2vh,28px);}
+body .layout .quote-text{display:block;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset;line-clamp:unset;
+  text-wrap:balance;font-size:clamp(24px,3.2vw,60px);line-height:1.18;max-width:100%;}
+body .layout .quote-attribution{white-space:normal;font-size:clamp(12px,.95vw,18px);}
+body .layout .week-status{margin-bottom:14px;}
+body .landscape .weather-readout{z-index:15;top:11%;right:5%;}
+body .landscape .weather-readout span:first-child{font-size:clamp(32px,3.7vw,69px);}
+body .landscape .celestial{top:23%;left:71%;}
+body .sky-foreground{pointer-events:none;}
+@media(max-width:1200px){body .layout .season-copy{width:50vw;}}
+@media(max-width:800px){body .layout.wallpaper-layout{padding:30px 26px;}
+ body .layout .season-copy{width:83%;}body .landscape .celestial{left:78%;top:24%;}}
+@media(prefers-reduced-motion:reduce){.particle,.weather-drop,.cloud{animation-duration:0s!important;}}
+
+[hidden] { display: none !important; }
+
+/* Match the native gradients beneath the shell bar. Kiosk twilight rules
+   otherwise override these colours and expose a seam at the reserved edge. */
+body .landscape{border-radius:0;box-shadow:none;}
+body[data-season=spring][data-phase=dawn]{--sky-top:#1c2641;--sky-bottom:#7c526c;}
+body[data-season=spring][data-phase=day]{--sky-top:#e2eae2;--sky-bottom:#f5eadc;}
+body[data-season=spring][data-phase=dusk]{--sky-top:#2a2b48;--sky-bottom:#9f5f5c;}
+body[data-season=spring][data-phase=night]{--sky-top:#0c181d;--sky-bottom:#263c36;}
+body[data-season=summer][data-phase=dawn]{--sky-top:#262544;--sky-bottom:#8a5a72;}
+body[data-season=summer][data-phase=day]{--sky-top:#d8e4e0;--sky-bottom:#f6dfac;}
+body[data-season=summer][data-phase=dusk]{--sky-top:#352a44;--sky-bottom:#b7744d;}
+body[data-season=summer][data-phase=night]{--sky-top:#131822;--sky-bottom:#35312c;}
+body[data-season=autumn][data-phase=dawn]{--sky-top:#28213c;--sky-bottom:#8e556e;}
+body[data-season=autumn][data-phase=day]{--sky-top:#e2e4dd;--sky-bottom:#e9c5a8;}
+body[data-season=autumn][data-phase=dusk]{--sky-top:#37273f;--sky-bottom:#ac5b49;}
+body[data-season=autumn][data-phase=night]{--sky-top:#13121b;--sky-bottom:#3a2a28;}
+body[data-season=winter][data-phase=dawn]{--sky-top:#192341;--sky-bottom:#72587a;}
+body[data-season=winter][data-phase=day]{--sky-top:#dce6ed;--sky-bottom:#f3f0ea;}
+body[data-season=winter][data-phase=dusk]{--sky-top:#252747;--sky-bottom:#8b5b7d;}
+body[data-season=winter][data-phase=night]{--sky-top:#0e1624;--sky-bottom:#283948;}
+
+/* Keep weather palettes after the phase colours. Rain moves 40% of the way
+   from the daylight sky to the same seasonal storm palette. */
+body[data-season=spring]{--storm-sky-top:#132f36;--storm-sky-bottom:#526f63;}
+body[data-season=summer]{--storm-sky-top:#242b43;--storm-sky-bottom:#585f66;}
+body[data-season=autumn]{--storm-sky-top:#252735;--storm-sky-bottom:#625257;}
+body[data-season=winter]{--storm-sky-top:#172d40;--storm-sky-bottom:#4c6072;}
+body[data-weather=storm][data-season]{
+ --sky-top:var(--storm-sky-top);--sky-bottom:var(--storm-sky-bottom);
+}
+body[data-weather=rain][data-phase=day] .landscape{
+ background:linear-gradient(to bottom,
+   color-mix(in srgb,var(--sky-top) 60%,var(--storm-sky-top) 40%) 0%,
+   color-mix(in srgb,var(--sky-bottom) 60%,var(--storm-sky-bottom) 40%) 100%)!important;
+}
+
+/* NixOS v0.4.3: keep all weather information together. */
+body .landscape .weather-readout #weather-description {
+  font-size:clamp(12px,1vw,17px); font-weight:530;
+}
+body .landscape .weather-readout #weather-source {
+  font-size:clamp(11px,.85vw,15px); font-weight:400;
+  opacity:.86; text-align:right; margin-top:3px;
+}
+
+/* NixSeason: freeze CSS animation clocks, preserving the last scene. */
+html.nixseason-paused, html.nixseason-paused *, html.nixseason-paused *::before, html.nixseason-paused *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

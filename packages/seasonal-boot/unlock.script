@@ -1,0 +1,52 @@
+// v0.5.3: minimal password UI
+// Visual layer only. Plymouth/systemd still own the real password input.
+Window.SetBackgroundTopColor(@BACKGROUND@);
+Window.SetBackgroundBottomColor(@BACKGROUND@);
+wall = Image("background.png");
+background = Sprite(wall.Scale(Window.GetWidth(), Window.GetHeight()));
+background.SetZ(-10);
+logo_image = Image("logo.png");
+logo = Sprite(logo_image);
+logo.SetPosition(Window.GetWidth()/2-logo_image.GetWidth()/2, Window.GetHeight()/2-72, 2);
+prompt = Sprite();
+entry = Sprite();
+message = Sprite();
+fun center_text(sprite, text, y, r, g, b, font) {
+    local.img = Image.Text(text, r, g, b, 1, font, "center");
+    if (img.GetWidth() > Window.GetWidth()*0.88) {
+        local.scale = Window.GetWidth()*0.88/img.GetWidth();
+        img = img.Scale(img.GetWidth()*scale, img.GetHeight()*scale);
+    }
+    sprite.SetImage(img);
+    sprite.SetPosition(Window.GetWidth()/2-img.GetWidth()/2, Window.GetHeight()/2+y-img.GetHeight()/2, 4);
+    sprite.SetOpacity(1);
+}
+fun normal() {
+    prompt.SetOpacity(0);
+    entry.SetOpacity(0);
+}
+fun password(label, bullets) {
+    // Never receive the password itself; Plymouth provides the bullet count.
+    prompt.SetOpacity(0);
+    local.mask = "";
+    local.i = 0;
+    while (i < Math.Min(bullets, 32)) {
+        mask = mask + "* ";
+        i++;
+    }
+    if (bullets > 32) mask = mask + "+";
+    if (bullets == 0) mask = "Enter passphrase";
+    center_text(entry, mask, 24, @FOREGROUND@, "Sans 16");
+}
+fun question(label, text) {
+    center_text(prompt, label, 9, @FOREGROUND@, "Sans 14");
+    center_text(entry, text, 51, @ACCENT@, "Sans 16");
+}
+fun display_message(text) {
+    center_text(message, text, 105, @FOREGROUND@, "Sans 12");
+}
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetMessageFunction(display_message);
+normal();

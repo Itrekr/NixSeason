@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+APP="$HOME/.local/share/omarchy-seasonal/current"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-seasonal"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy-seasonal/config.json"
+case "${1:-status}" in
+ location)
+   "$HOME/.local/share/omarchy-seasonal/venv/bin/python" "$APP/runtime/location.py" "${@:2}"
+   if [[ ${2:-} == set ]]; then
+     echo 'Restarting weather service and reapplying location-dependent theme...'
+     systemctl --user restart omarchy-seasonal-portal.service
+     systemctl --user start omarchy-seasonal-theme.service
+   fi
+   ;;
+ token)
+   [[ -t 0 ]] || { echo 'Requires a terminal for secure token entry.' >&2; exit 1; }
+   printf 'Readwise token (get it at https://readwise.io/access_token): '
+   read -rs TOKEN; echo
+   [[ ${#TOKEN} -ge 12 ]] || { echo 'No token saved.' >&2; exit 1; }
+   mkdir -p "$STATE"; chmod 700 "$STATE"; umask 077
+   printf '%s\n' "$TOKEN" > "$STATE/readwise.token"
+   systemctl --user restart omarchy-seasonal-portal.service
+   echo 'Saved locally; quote sync will run automatically.'
+   ;;
+ doctor)
+   exec "$HOME/.local/share/omarchy-seasonal/venv/bin/python" "$APP/runtime/doctor.py" "${@:2}"
+   ;;
+ status)
+   echo "Installed release: $(cat "$APP/VERSION")"
+   "$HOME/.local/share/omarchy-seasonal/venv/bin/python" - "$APP/runtime" <<'SEASON_STATUS_PY'
+import sys
+sys.path.insert(0,sys.argv[1])
+from eligibility import selected_theme,enabled
+print(f'Omarchy theme: {selected_theme()}')
+print('Animated wallpaper: '+('visible' if enabled() else 'inactive (other theme or background)'))
+SEASON_STATUS_PY
+   systemctl --user --no-pager status omarchy-seasonal-portal.service omarchy-seasonal-wallpaper.service omarchy-seasonal-theme.timer || true
+   echo "Local preview: http://127.0.0.1:8767"
+   ;;
+ preview)
+   case "${2:-}" in
+     ''|clear|partly-cloudy|cloudy|fog|rain|snow|storm) ;;
+     *) echo 'Usage: seasonal-wallpaper preview [clear|partly-cloudy|cloudy|fog|rain|snow|storm]' >&2; exit 2 ;;
+   esac
+   if [[ -n ${2:-} ]]; then
+     xdg-open "http://127.0.0.1:8767/?preview_weather=${2}"
+   else
+     xdg-open 'http://127.0.0.1:8767/'
+   fi
+   ;;
+ activate)
+   # Explicit opt-in; never run this automatically after the first install.
+   "$HOME/.local/share/omarchy-seasonal/venv/bin/python" "$APP/runtime/theme.py" --activate --force
+   sleep 1
+   exec "$HOME/.local/share/omarchy-seasonal/venv/bin/python" "$APP/runtime/doctor.py" --strict
+   ;;
+ restart)
+   systemctl --user restart omarchy-seasonal-portal.service omarchy-seasonal-wallpaper.service
+   "$HOME/.local/share/omarchy-seasonal/venv/bin/python" "$APP/runtime/doctor.py" --strict
+   ;;
+ theme-auto)
+   [[ ${2:-} == on || ${2:-} == off ]] || { echo 'Usage: seasonal-wallpaper theme-auto on|off' >&2; exit 2; }
+   python - "$CONFIG" "${2}" <<'PY'
+import json,sys
+from pathlib import Path
+p=Path(sys.argv[1]); d=json.loads(p.read_text()); d['auto_theme']=sys.argv[2]=='on';p.write_text(json.dumps(d,indent=2)+'\n')
+PY
+   echo "Automatic Omarchy theme switching: $2"
+   [[ $2 == on ]] && systemctl --user start omarchy-seasonal-theme.service || true
+   ;;
+ logs) journalctl --user -u omarchy-seasonal-portal -u omarchy-seasonal-wallpaper -u omarchy-seasonal-theme -n 80 --no-pager ;;
+ uninstall) exec "$APP/uninstall.sh" ;;
+ *) echo 'Usage: seasonal-wallpaper [status|doctor|location [set CITY]|token|preview|activate|restart|theme-auto on|off|logs|uninstall]'; exit 2 ;;
+esac

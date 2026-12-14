@@ -1,0 +1,11 @@
+-- Autumn native motion profile. No shaders or third-party plugins.
+hl.config({ animations = { enabled = true }, decoration = { wobble = { enabled = false, mesh = 8, stiffness = 235, damping = 26, mass = 1, intensity = 0.07 } } })
+hl.animation({ leaf = "windows", enabled = true, speed = 2.7, bezier = "seasonalLeaf" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.7, bezier = "seasonalLeaf", style = "slide top" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.6, bezier = "seasonalFall", style = "slide bottom" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.7, bezier = "seasonalLeaf" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 2.3, bezier = "seasonalFade" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 2.6, bezier = "seasonalFade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2.7, bezier = "seasonalLeaf", style = "slidefadevert 18%" })
+hl.animation({ leaf = "workspacesIn", enabled = true, speed = 2.7, bezier = "seasonalLeaf", style = "slidefadevert 18%" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.7, bezier = "seasonalLeaf", style = "slidefadevert 18%" })
