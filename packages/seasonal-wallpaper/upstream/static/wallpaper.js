@@ -75,8 +75,13 @@ function syncWeatherAppearance(){
   body.dataset.snowing=String(m.snow>0||m.condition==='snow');
   const storm=m.condition==='storm',flash=body.classList.contains('lightning-flash');
   const dark=body.dataset.phase!=='day'||(storm&&m.cover>=75);
-  const mix=storm?Math.pow(m.cover/100,1.4):m.wet?.4*m.cover/100:0;
-  body.style.setProperty('--weather-shade',(mix*100).toFixed(2)+'%');
+  const light=NixSeasonWeatherModel.atmosphericLighting(m);
+  const pct=n=>(n*100).toFixed(2)+'%';
+  body.style.setProperty('--weather-shade',pct(light.skyShade));
+  body.style.setProperty('--terrain-shade',pct(light.terrainShade));
+  body.style.setProperty('--ridge-far-weight',pct(light.farWeight));
+  body.style.setProperty('--ridge-near-weight',pct(light.nearWeight));
+  body.style.setProperty('--terrain-haze',light.haze.toFixed(3));
   document.documentElement.style.colorScheme=flash?'light':dark?'dark':'light';
   body.dataset.weatherDark=String(dark);
 }

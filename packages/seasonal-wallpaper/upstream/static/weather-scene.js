@@ -143,6 +143,18 @@
       .flatMap(g=>points[c.variant].map(([px,py])=>({x:g.x+px*g.scale,y:g.y+py*g.scale}))
       .filter(p=>p.x>=0&&p.x<W&&p.y>=0&&p.y<H)));
   }
+  // One atmospheric state for the sky and terrain. Values are visual weights,
+  // not measured illuminance or visibility in metres.
+  function atmosphericLighting(model){
+    const cover=clamp(model.cover/100,0,1);
+    const load=clamp(Math.log1p(model.rain+model.snow)/Math.log1p(12),0,1);
+    const storm=model.condition==='storm',fog=model.condition==='fog';
+    const skyShade=clamp(storm?Math.pow(cover,1.4):
+      model.wet?cover*(.30+.24*load):.16*Math.max(0,(cover-.55)/.45),0,1);
+    const terrainShade=clamp(skyShade*.65+(model.wet?.14*load:0)+(storm?.12:0),0,.8);
+    const haze=clamp(fog?.88:.06*cover+(model.wet?.22+.45*load:0)+(storm?.14*cover:0),0,.92);
+    return {skyShade,terrainShade,haze,farWeight:.24*(1-.82*haze),nearWeight:.34*(1-.66*haze)};
+  }
   function cloudLighting(model,phase,flash=false){
     // Weather, daylight and optical thickness determine cloud colour.
     // Seasonal UI hues never enter the cloud lighting calculation.
@@ -158,7 +170,7 @@
     return {upper,lower};
   }
   function colour(rgb,factor){return 'rgb('+rgb.map(v=>Math.round(clamp(v*factor,0,255))).join(',')+')';}
-  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,cloudLighting,cloudTexture,shadeTexture,fairVariants,rainVariants,TX,TY};
+  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,atmosphericLighting,cloudLighting,cloudTexture,shadeTexture,fairVariants,rainVariants,TX,TY};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.NixSeasonWeatherModel=exports;
   if(typeof document==='undefined')return;

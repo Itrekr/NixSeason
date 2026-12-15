@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,cloudLighting,cloudTexture,shadeTexture,fairVariants,rainVariants,TX,TY}=require('./weather-scene.js');
+const {weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,atmosphericLighting,cloudLighting,cloudTexture,shadeTexture,fairVariants,rainVariants,TX,TY}=require('./weather-scene.js');
 const dry=weatherModel({condition:'storm',cloud_cover:40,precipitation_rate_mmh:0});
 assert.equal(dry.wet,false);
 assert.equal(cloudLayout(dry).filter(c=>c.emit).length,0);
@@ -67,3 +67,22 @@ for(const wet of [false,true])for(let i=0;i<(wet?rainVariants:fairVariants);i++)
  }
 }
 console.log('Density textures, shading and morph checks passed');
+
+ // Verify the sky/terrain lighting coupling over the complete weather range.
+ const lighting=(condition,cover,rate=0)=>atmosphericLighting(weatherModel({condition,cloud_cover:cover,rain_rate_mmh:rate}));
+ const clearTerrain=lighting('clear',0), drizzle=lighting('rain',95,.4), heavy=lighting('rain',95,10), stormTerrain=lighting('storm',100,10), fogTerrain=lighting('fog',95);
+ assert.equal(clearTerrain.skyShade,0);
+ assert.equal(clearTerrain.terrainShade,0);
+ assert.ok(heavy.skyShade>drizzle.skyShade);
+ assert.ok(heavy.terrainShade>drizzle.terrainShade);
+ assert.ok(stormTerrain.terrainShade>heavy.terrainShade);
+ assert.ok(stormTerrain.farWeight<heavy.farWeight);
+ assert.ok(heavy.farWeight<drizzle.farWeight);
+ assert.ok(fogTerrain.farWeight<drizzle.farWeight);
+ assert.ok(lighting('storm',30,10).skyShade<stormTerrain.skyShade);
+ for(const condition of ['clear','cloudy','rain','storm','snow','fog'])for(let cover=0;cover<=100;cover+=5)for(const rate of [0,.1,1,5,20,100]){
+   const l=lighting(condition,cover,rate);
+   for(const v of Object.values(l))assert.ok(Number.isFinite(v)&&v>=0&&v<=1);
+   assert.ok(l.farWeight/.24<=l.nearWeight/.34+1e-10);
+ }
+ console.log('Atmospheric terrain lighting checks passed');

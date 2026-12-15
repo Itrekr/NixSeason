@@ -138,17 +138,50 @@ html.nixseason-paused, html.nixseason-paused *, html.nixseason-paused *::before,
   transition-delay: 0s !important;
 }
 
-/* Independent cloud coverage and precipitation. The canvas uses uniform SVG
-   geometry, cached shaded sprites and an emitter inside each rain cloud. */
+/* Independent cloud coverage and precipitation. The canvas uses uniformly scaled
+   density textures and emitters inside each rain cloud. */
 body .landscape svg.cloud {display:none!important;}
 body .landscape #weather-scene {position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;}
 body .landscape .distant-horizon {position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;}
-body .landscape .ridge-far {fill:color-mix(in srgb,var(--sky-bottom) 76%,var(--hill-back) 24%);filter:blur(1.7px);}
-body .landscape .ridge-near {fill:color-mix(in srgb,var(--sky-bottom) 66%,var(--hill-front) 34%);filter:blur(1px);}
+/* Terrain and sky share the weather-adjusted horizon colour. Distant
+   terrain loses contrast faster than nearer terrain in rain and fog. */
 body .landscape {
- background:linear-gradient(to bottom,
-  color-mix(in srgb,var(--sky-top),var(--storm-sky-top) var(--weather-shade,0%)),
-  color-mix(in srgb,var(--sky-bottom),var(--storm-sky-bottom) var(--weather-shade,0%)))!important;
+ --weather-target-top:var(--storm-sky-top);
+ --weather-target-bottom:var(--storm-sky-bottom);
+ --scene-sky-top:color-mix(in srgb,var(--sky-top),var(--weather-target-top) var(--weather-shade,0%));
+ --scene-sky-bottom:color-mix(in srgb,var(--sky-bottom),var(--weather-target-bottom) var(--weather-shade,0%));
+ --terrain-horizon:var(--scene-sky-bottom);
+ --terrain-light:#202630;
+ --terrain-light-mix:var(--terrain-shade,0%);
+ --terrain-far:color-mix(in srgb,var(--hill-back),var(--terrain-light) var(--terrain-light-mix));
+ --terrain-near:color-mix(in srgb,var(--hill-front),var(--terrain-light) var(--terrain-light-mix));
+ background:linear-gradient(to bottom,var(--scene-sky-top),var(--scene-sky-bottom))!important;
+}
+/* Do not replace a dark night sky with a brighter daytime storm gradient. */
+body[data-phase=night] .landscape {
+ --weather-target-top:color-mix(in srgb,var(--sky-top),#171c24 45%);
+ --weather-target-bottom:color-mix(in srgb,var(--sky-bottom),#242b35 45%);
+}
+body .landscape .ridge-far {
+ fill:color-mix(in srgb,var(--terrain-horizon),var(--terrain-far) var(--ridge-far-weight,24%));
+ filter:blur(calc(1.7px + 1.1px * var(--terrain-haze,0)));
+}
+body .landscape .ridge-near {
+ fill:color-mix(in srgb,var(--terrain-horizon),var(--terrain-near) var(--ridge-near-weight,34%));
+ filter:blur(calc(1px + .8px * var(--terrain-haze,0)));
+}
+body .landscape .ridge-far,body .landscape .ridge-near {
+ transition:fill .16s ease-in-out;
+}
+/* The existing sky flash overlay is behind the ridge layer. Illuminate
+   the ridges at the same time so they never remain dark against the flash. */
+body[data-weather=storm].lightning-flash .landscape {
+ --terrain-horizon:color-mix(in srgb,var(--scene-sky-bottom),var(--flash-sky-bottom,#edf1f4) 96%);
+ --terrain-light:#b5c1ca;
+ --terrain-light-mix:36%;
+}
+@media (prefers-reduced-motion:reduce) {
+ body .landscape .ridge-far,body .landscape .ridge-near {transition:none;}
 }
 /* Override the original categorical hide rule only where coverage says clear
    gaps exist; rain and snow still hide the sun, and storms hide both orbs. */
