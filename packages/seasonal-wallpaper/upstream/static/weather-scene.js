@@ -29,19 +29,52 @@
   function cloudSpeed(wind){return .004+.0018*wind+.00012*wind*wind;}
   function cloudLayout(model){
     const f=model.cover/100;if(!f)return [];
-    // Increase count before scale. All silhouettes retain their original aspect ratio.
     const count=Math.max(1,Math.ceil(f*12));
-    const local=model.showers||model.condition==='storm'||f<.65;
-    const emitters=model.wet?Math.max(1,local?Math.ceil(count*.45):count):0;
+    // Steady precipitation and dense overcast are coherent cloud fields.
+    // In a broken sky only some clouds need emit, but they share the same light.
+    const local=model.cover<70&&(model.showers||model.condition==='storm'||model.cover<45);
+    const emitters=model.wet?Math.max(1,local?Math.ceil(count*(.50+.35*Math.min(1,(model.rain+model.snow)/8))):count):0;
     return Array.from({length:count},(_,i)=>{
-      const r=frac(i*.618033+.21),emit=emitters>0&&(i*5%count<emitters);
-      // A stable permutation is not coprime to every count; choose exact emitter count below.
-      return {id:i,emit,variant:i%5,scale:.82+r*.36,depth:[.68,1,1.42][i%3],
-        slot:(i+.5)/count,altitude:.015+frac(i*.417+.05)*.095,travel:0};
-    }).map((c,i)=>({...c,emit:model.wet&&i<emitters,variant:i<emitters&&model.wet?i%rainPaths.length:i%fairPaths.length}));
+      const r=frac(i*.618033+.21);
+      const emit=model.wet&&Math.floor((i+1)*emitters/count)>Math.floor(i*emitters/count);
+      return {id:i,emit,variant:emit?i%rainPaths.length:i%fairPaths.length,
+        scale:.86+r*.28,depth:[.84,1,1.16][i%3],
+        slot:(i+.5)/count,altitude:.025+frac(i*.417+.05)*.115,travel:0};
+    });
+  }
+  // Wrap the centre, not the whole bounding box. Draw matching edge copies;
+  // an emitting cloud is never entirely absent from the visible periodic field.
+  function cloudGeometry(c,model,W,H){
+    const f=model.cover/100;
+    const width=Math.min(W*(.17+.28*Math.pow(f,.75))*c.scale,H*.97*c.scale);
+    const scale=width/580,height=240*scale;
+    const center=frac(c.slot+c.travel)*W;
+    const x=center-width*.5;
+    const y=H*(c.altitude-(c.emit?.035:0))-height*.20;
+    return [-W,0,W].map(offset=>({x:x+offset,y,width,height,scale}))
+      .filter(g=>g.x+g.width>0&&g.x<W);
+  }
+  function visibleEmission(clouds,model,W,H,points){
+    return clouds.filter(c=>c.emit).flatMap(c=>cloudGeometry(c,model,W,H)
+      .flatMap(g=>points[c.variant].map(([px,py])=>({x:g.x+px*g.scale,y:g.y+py*g.scale}))
+      .filter(p=>p.x>=0&&p.x<W&&p.y>=0&&p.y<H)));
+  }
+  function cloudLighting(model,phase,flash=false){
+    // Weather, daylight and optical thickness determine cloud colour.
+    // Seasonal UI hues never enter the cloud lighting calculation.
+    const bright={day:[238,241,245],dawn:[160,164,174],dusk:[163,162,171],night:[89,98,114]}[phase]||[238,241,245];
+    if(flash)return {upper:[213,218,225],lower:[144,152,164]};
+    const dark={day:[142,151,164],dawn:[113,121,135],dusk:[111,119,132],night:[67,77,92]}[phase]||[142,151,164];
+    const storm=model.condition==='storm';
+    const load=Math.min(1,(model.rain+model.snow)/8);
+    const cover=model.cover/100;
+    const shade=clamp(.06+.44*cover+(model.wet?.17+.22*load:0)+(storm?.16:0),0,.94);
+    const upper=bright.map((v,i)=>Math.round(v+(dark[i]-v)*shade));
+    const lower=upper.map((v,i)=>Math.round(v*(phase==='day'?.79:.76)+(i===2?3:0)));
+    return {upper,lower};
   }
   function colour(rgb,factor){return 'rgb('+rgb.map(v=>Math.round(clamp(v*factor,0,255))).join(',')+')';}
-  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,fairPaths,rainPaths};
+  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,cloudLighting,fairPaths,rainPaths};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.NixSeasonWeatherModel=exports;
   if(typeof document==='undefined')return;
@@ -81,8 +114,16 @@
       }
       if(next.rain===0)this.drops=this.drops.filter(d=>d.snow);
       if(next.snow===0)this.drops=this.drops.filter(d=>!d.snow);
+      const wasWet=this.ready&&old.wet;
       this.model=next;if(!this.ready)this.wind=next.wind;
+      if(next.rain===0)this.budget[0]=0;
+      if(next.snow===0)this.budget[1]=0;
       this.ready=true;
+      // Establish falling precipitation immediately instead of waiting for an empty scene to fill.
+      if(next.wet&&!wasWet&&this.W&&this.H){
+        const duration=next.snow>0?7:1.35;
+        for(let elapsed=0;elapsed<duration;elapsed+=.04)this.advance(.04);
+      }
       this.draw();this.sync();
     }
     setPaused(paused){this.paused=Boolean(paused);this.sync();}
@@ -98,58 +139,56 @@
       if(this.last)this.advance(Math.min(.05,(now-this.last)/1000));
       this.last=now;this.draw();this.frame=requestAnimationFrame(n=>this.tick(n));
     }
-    geometry(c){
-      // Uniform scaling: width / height is always exactly 580 / 240.
-      const f=this.model.cover/100;
-      const width=Math.min(this.W*(f>.85?.58:.34)*c.scale,this.H*1.04*c.scale);
-      const scale=width/580,height=240*scale;
-      const span=this.W+width+40;
-      const x=frac((c.slot*this.W+c.travel*this.W+width*.5+20)/span)*span-width-20;
-      const y=this.H*(c.altitude-(c.emit?.075:0))-height*.20;
-      return {x,y,width,height,scale};
-    }
-    spawn(snow){
-      if(this.drops.length>=380||!this.W||!this.H)return;
-      const candidates=this.clouds.filter(c=>c.emit).map(c=>({c,g:this.geometry(c)}))
-        .filter(({g})=>g.x+g.width*.8>0&&g.x+g.width*.2<this.W);
-      if(!candidates.length)return;
-      const {c,g}=candidates[Math.floor(Math.random()*candidates.length)];
-      const points=this.emission[c.variant];if(!points.length)return;
-      const [px,py]=points[Math.floor(Math.random()*points.length)];
-      const x=g.x+px*g.scale,y=g.y+py*g.scale;
-      if(x<0||x>this.W)return;
+    geometry(c){return cloudGeometry(c,this.model,this.W,this.H);}
+    spawn(snow,points){
+      if(this.drops.length>=380||!points.length)return;
+      const {x,y}=points[Math.floor(Math.random()*points.length)];
       this.drops.push({x:x/this.W,y:y/this.H,snow,age:0,vy:snow?.07+Math.random()*.05:.65+Math.random()*.36,seed:Math.random()*10});
     }
     advance(dt){
       this.wind+=(this.model.wind-this.wind)*(1-Math.exp(-dt*3));
       for(const c of this.clouds)c.travel+=cloudSpeed(this.wind)*c.depth*dt;
+      let points=null;
       for(let i=0;i<2;i++){
         const snow=i===1,rate=snow?this.model.snow:this.model.rain;
         this.budget[i]+=particleDensity(rate,snow)*dt/(snow?7:1.05);
-        while(this.budget[i]>=1){this.spawn(snow);this.budget[i]--;}
+        while(this.budget[i]>=1){if(!points)points=this.W&&this.H?visibleEmission(this.clouds,this.model,this.W,this.H,this.emission):[];this.spawn(snow,points);this.budget[i]--;}
       }
       for(const p of this.drops){p.age+=dt;p.y+=p.vy*dt;
         p.x+=(.005+this.wind*(p.snow?.009:.013))*dt;
         if(p.snow)p.x+=Math.sin(p.age*2+p.seed)*.013*dt;}
       this.drops=this.drops.filter(p=>p.y<1.08&&p.x<1.1&&p.age<18);
     }
-    sprite(c,rgb,flash){
-      const key=[c.emit,c.variant,rgb.join(','),flash].join(':');
+    sprite(c,lighting){
+      const key=[c.emit,c.variant,lighting.upper.join(','),lighting.lower.join(',')].join(':');
       if(this.sprites.has(key))return this.sprites.get(key);
       if(this.sprites.size>64)this.sprites.clear();
       const image=document.createElement('canvas');image.width=620;image.height=280;
       const g=image.getContext('2d');g.translate(20,20);
       const path=(c.emit?this.paths.rain:this.paths.fair)[c.variant];
-      // One softly feathered edge plus a crisp, low-contrast shaded interior.
-      const gradient=g.createLinearGradient(0,35,0,195);
-      gradient.addColorStop(0,colour(rgb,c.emit?1.16:1.05));
-      gradient.addColorStop(.58,colour(rgb,c.emit?1:.99));
-      gradient.addColorStop(1,colour(rgb,c.emit?.73:.88));
-      g.fillStyle=gradient;g.filter='blur(3px)';g.fill(path);
-      g.save();g.clip(path);g.globalAlpha=c.emit?.12:.16;
-      const highlight=g.createRadialGradient(220,65,10,220,65,190);
-      highlight.addColorStop(0,'rgba(255,255,255,.55)');highlight.addColorStop(1,'rgba(255,255,255,0)');
-      g.fillStyle=highlight;g.filter='none';g.fillRect(0,0,580,240);g.restore();
+      // A shared cloud-lighting field: only optical thickness and local shape
+      // vary slightly. No independent white/grey or seasonal hue assignments.
+      const factor=c.emit?.97:1;
+      const gradient=g.createLinearGradient(0,38,0,195);
+      gradient.addColorStop(0,colour(lighting.upper,factor));
+      gradient.addColorStop(.52,colour(lighting.upper,factor*.96));
+      gradient.addColorStop(1,colour(lighting.lower,factor));
+      g.fillStyle=gradient;g.filter='blur(4px)';g.fill(path);
+      g.save();g.clip(path);g.filter='none';
+      // Subtle volumetric lobes, all illuminated from the upper left.
+      for(let i=0;i<5;i++){
+        const x=95+i*96+frac((i+1)*(c.variant+1)*.618)*36;
+        const y=82+frac((i+2)*(c.variant+2)*.417)*47;
+        const highlight=g.createRadialGradient(x-12,y-17,4,x,y,76);
+        highlight.addColorStop(0,'rgba(255,255,255,.10)');
+        highlight.addColorStop(.58,'rgba(255,255,255,.035)');
+        highlight.addColorStop(1,'rgba(255,255,255,0)');
+        g.fillStyle=highlight;g.fillRect(x-80,y-80,160,160);
+      }
+      const shadow=g.createLinearGradient(0,114,0,196);
+      shadow.addColorStop(0,'rgba(0,0,0,0)');shadow.addColorStop(1,'rgba(0,0,0,.08)');
+      g.fillStyle=shadow;g.fillRect(0,110,580,90);
+      g.restore();
       this.sprites.set(key,image);return image;
     }
     draw(){
@@ -157,21 +196,13 @@
       const ctx=this.ctx,W=this.W,H=this.H,m=this.model;
       ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,W,H);
       const body=document.body,flash=body.classList.contains('lightning-flash'),day=body.dataset.phase==='day'||flash;
-      const css=getComputedStyle(this.canvas.parentElement);
-      const raw=css.getPropertyValue('--cloud-rgb').trim().split(',').map(Number);
-      const seasonalFair={
-        spring:day?[238,247,241]:[101,142,132],
-        summer:day?[250,241,222]:[149,137,130],
-        autumn:day?[242,233,220]:[143,116,120],
-        winter:day?[224,233,242]:[130,148,171]
-      };
-      const fair=seasonalFair[body.dataset.season]||(raw.length===3&&raw.every(Number.isFinite)?raw:day?[224,232,239]:[113,133,154]);
-      const wet=flash?[158,169,180]:m.condition==='storm'?[77,91,109]:day?[135,153,172]:[82,100,122];
-      // High cover can have a diffuse continuous layer, but isolated showers never do.
+      const lighting=cloudLighting(m,body.dataset.phase,flash);
+      // The diffuse deck has the same illumination as all its constituent clouds.
       if(m.cover>=85){
-        const g=ctx.createLinearGradient(0,0,0,H*.27),rgb=m.wet?wet:fair;
-        g.addColorStop(0,'rgba('+rgb.join(',')+','+(.35+(m.cover-85)/40)+')');
-        g.addColorStop(1,'rgba('+rgb.join(',')+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.27);
+        const g=ctx.createLinearGradient(0,0,0,H*.28),rgb=lighting.upper;
+        g.addColorStop(0,'rgba('+rgb.join(',')+','+(.38+(m.cover-85)/38)+')');
+        g.addColorStop(.6,'rgba('+rgb.join(',')+',.25)');
+        g.addColorStop(1,'rgba('+rgb.join(',')+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.28);
       }
       for(const p of this.drops){
         const x=p.x*W,y=p.y*H;ctx.globalAlpha=Math.min(1,p.age*(p.snow?3:12))*(.45+p.seed*.025);
@@ -185,9 +216,9 @@
       }
       ctx.globalAlpha=1;
       for(const c of this.clouds){
-        const g=this.geometry(c),image=this.sprite(c,c.emit?wet:fair,flash);
-        ctx.globalAlpha=c.emit?.94:.87;
-        ctx.drawImage(image,g.x-20*g.scale,g.y-20*g.scale,620*g.scale,280*g.scale);
+        const image=this.sprite(c,lighting);
+        ctx.globalAlpha=.94;
+        for(const g of this.geometry(c))ctx.drawImage(image,g.x-20*g.scale,g.y-20*g.scale,620*g.scale,280*g.scale);
       }
       ctx.globalAlpha=1;
     }

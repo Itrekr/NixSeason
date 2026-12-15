@@ -326,12 +326,22 @@ with (state/'lock').open('a') as lock:
         return value[1:]
     bg, fg, accent, selection, muted = map(c, ('background','foreground','accent','selection','muted'))
     cursor = c('bright_foreground')
-    terminal_alpha = '0.86' if data['mode'] == 'light' else '0.78'
-    foot = {'background': bg, 'foreground': fg, 'selection-background': selection,
-            'selection-foreground': cursor, 'cursor': bg + ' ' + cursor,
+    # Restrained seasonal glass: a single background tone, neutral text,
+    # and semantic ANSI colours only where the application requests them.
+    terminal_surfaces = {
+        'spring': {'dawn': '343b4f', 'day': 'dfe8e4', 'dusk': '3c3548', 'night': '26333b'},
+        'summer': {'dawn': '393d48', 'day': 'eee6d4', 'dusk': '41383a', 'night': '252d39'},
+        'autumn': {'dawn': '403933', 'day': 'e4d8c0', 'dusk': '40332f', 'night': '302e2c'},
+        'winter': {'dawn': '344153', 'day': 'ced9e5', 'dusk': '363c50', 'night': '2b3544'},
+    }
+    terminal_bg = terminal_surfaces[season][phase]
+    terminal_alpha = '0.72' if data['mode'] == 'light' else '0.76'
+    foot = {'background': terminal_bg, 'foreground': fg, 'selection-background': selection,
+            'selection-foreground': cursor, 'cursor': terminal_bg + ' ' + cursor,
             'alpha': terminal_alpha, 'alpha-mode': 'matching', 'blur': 'yes'}
     for i,k in enumerate(('background','red','green','yellow','blue','magenta','cyan','foreground')):
         foot[f'regular{i}'] = c(k)
+    foot['regular0'] = terminal_bg
     foot['bright0'] = muted
     foot['bright7'] = cursor
     for i,k in enumerate(('red','green','yellow','blue','magenta','cyan'),1):
@@ -364,7 +374,7 @@ with (state/'lock').open('a') as lock:
         if result.stdout.strip() != 'ok':
             raise RuntimeError(f'Hyprland did not confirm palette update: {result.stdout}')
         applied = state/'applied'
-        stamp = 'v045:'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+':'+digest+':'+motion
+        stamp = 'v056:'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+':'+digest+':'+motion
         if not applied.exists() or applied.read_text() != stamp:
             try:
                 theme_cursor = seasonal_cursor(name, accent, bg)

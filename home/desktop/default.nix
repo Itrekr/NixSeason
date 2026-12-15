@@ -198,6 +198,9 @@ in
   };
 
   programs.foot.settings.colors = {
+    alpha = "0.76";
+    alpha-mode = "matching";
+    blur = "yes";
     foreground = "e0e9ef";
     background = "101923";
     regular0 = "101923";
