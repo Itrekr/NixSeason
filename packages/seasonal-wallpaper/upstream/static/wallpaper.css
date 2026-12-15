@@ -89,21 +89,21 @@ body[data-season=summer][data-phase=night]{--paper:#1f2430;--surface:#343b49;--t
 html[data-season=summer][data-phase=night]{background:#1f2430;}
 body[data-season=summer][data-phase=night] .weather-readout{color:#f1e8d5;}
 body[data-season=summer][data-phase=night]:is([data-weather=clear],[data-weather=partly-cloudy],[data-weather=cloudy]) .landscape{--cloud-rgb:139,150,163;}
-body[data-season=autumn][data-phase=dawn]{--paper:#34302e;--surface:#4c463f;--text:#ebdbb2;--muted:#bdae93;--line:#575047;--accent:#d5a375;--sky-top:#38323c;--sky-bottom:#795844;--sun:#f0c48d;--hill-back:#85725c;--hill-front:#625641;--particle:#d79921;--hero-ink:#ebdbb2;--hero-muted:#d9caa5;--read-ink:#ebdbb2;--glass:rgba(52,48,46,.9);--glass-edge:rgba(235,219,178,.2);}
-html[data-season=autumn][data-phase=dawn]{background:#34302e;}
-body[data-season=autumn][data-phase=dawn] .weather-readout{color:#ebdbb2;}
+body[data-season=autumn][data-phase=dawn]{--paper:#383330;--surface:#4b4440;--text:#e4ddd7;--muted:#b7aaa1;--line:#5a4c46;--accent:#c28c72;--sky-top:#38323c;--sky-bottom:#795844;--sun:#f0c48d;--hill-back:#85725c;--hill-front:#625641;--particle:#bc8866;--hero-ink:#e4ddd7;--hero-muted:#d2c7bf;--read-ink:#e4ddd7;--glass:rgba(56,51,48,.9);--glass-edge:rgba(228,221,215,.2);}
+html[data-season=autumn][data-phase=dawn]{background:#383330;}
+body[data-season=autumn][data-phase=dawn] .weather-readout{color:#e4ddd7;}
 body[data-season=autumn][data-phase=dawn]:is([data-weather=clear],[data-weather=partly-cloudy],[data-weather=cloudy]) .landscape{--cloud-rgb:146,132,122;}
-body[data-season=autumn][data-phase=day]{--paper:#f2e5bc;--surface:#e5d0a2;--text:#3c3836;--muted:#65564a;--line:#e3c89d;--accent:#9d3e09;--sky-top:#c5c6b0;--sky-bottom:#eac499;--sun:#f2cd84;--hill-back:#b1a27d;--hill-front:#96805b;--particle:#b95e26;--hero-ink:#3c3836;--hero-muted:#594c41;--read-ink:#3c3836;--glass:rgba(242,229,188,.9);--glass-edge:rgba(60,56,54,.2);}
-html[data-season=autumn][data-phase=day]{background:#f2e5bc;}
-body[data-season=autumn][data-phase=day] .weather-readout{color:#3c3836;}
+body[data-season=autumn][data-phase=day]{--paper:#ded6d0;--surface:#c9bcb2;--text:#403832;--muted:#675952;--line:#cbb3a5;--accent:#8c4c36;--sky-top:#c5c6b0;--sky-bottom:#eac499;--sun:#f2cd84;--hill-back:#b1a27d;--hill-front:#96805b;--particle:#a46346;--hero-ink:#403832;--hero-muted:#51443d;--read-ink:#403832;--glass:rgba(222,214,208,.9);--glass-edge:rgba(64,56,50,.2);}
+html[data-season=autumn][data-phase=day]{background:#ded6d0;}
+body[data-season=autumn][data-phase=day] .weather-readout{color:#403832;}
 body[data-season=autumn][data-phase=day]:is([data-weather=clear],[data-weather=partly-cloudy],[data-weather=cloudy]) .landscape{--cloud-rgb:238,227,203;}
-body[data-season=autumn][data-phase=dusk]{--paper:#3b2b26;--surface:#524238;--text:#ebdbb2;--muted:#bdae93;--line:#5c4c41;--accent:#fe8019;--sky-top:#3a2f32;--sky-bottom:#854e37;--sun:#ffb374;--hill-back:#79533e;--hill-front:#554334;--particle:#fe8019;--hero-ink:#ebdbb2;--hero-muted:#d9c9a4;--read-ink:#ebdbb2;--glass:rgba(59,43,38,.9);--glass-edge:rgba(235,219,178,.2);}
-html[data-season=autumn][data-phase=dusk]{background:#3b2b26;}
-body[data-season=autumn][data-phase=dusk] .weather-readout{color:#ebdbb2;}
+body[data-season=autumn][data-phase=dusk]{--paper:#3d312f;--surface:#50413b;--text:#e6dcd5;--muted:#b8a8a0;--line:#5d4a43;--accent:#ce9478;--sky-top:#3a2f32;--sky-bottom:#854e37;--sun:#ffb374;--hill-back:#79533e;--hill-front:#554334;--particle:#bc8866;--hero-ink:#e6dcd5;--hero-muted:#d4c6bf;--read-ink:#e6dcd5;--glass:rgba(61,49,47,.9);--glass-edge:rgba(230,220,213,.2);}
+html[data-season=autumn][data-phase=dusk]{background:#3d312f;}
+body[data-season=autumn][data-phase=dusk] .weather-readout{color:#e6dcd5;}
 body[data-season=autumn][data-phase=dusk]:is([data-weather=clear],[data-weather=partly-cloudy],[data-weather=cloudy]) .landscape{--cloud-rgb:146,132,122;}
-body[data-season=autumn][data-phase=night]{--paper:#282828;--surface:#3c3836;--text:#ebdbb2;--muted:#bdae93;--line:#504945;--accent:#fabd2f;--sky-top:#1d2021;--sky-bottom:#42342c;--sun:#e6d9ba;--hill-back:#54483a;--hill-front:#3c352b;--particle:#d79921;--hero-ink:#ebdbb2;--hero-muted:#d8c9a4;--read-ink:#ebdbb2;--glass:rgba(40,40,40,.9);--glass-edge:rgba(235,219,178,.2);}
-html[data-season=autumn][data-phase=night]{background:#282828;}
-body[data-season=autumn][data-phase=night] .weather-readout{color:#ebdbb2;}
+body[data-season=autumn][data-phase=night]{--paper:#302c2b;--surface:#403936;--text:#ded7d2;--muted:#b1a59e;--line:#514541;--accent:#bb8973;--sky-top:#1d2021;--sky-bottom:#42342c;--sun:#e6d9ba;--hill-back:#54483a;--hill-front:#3c352b;--particle:#bc8866;--hero-ink:#ded7d2;--hero-muted:#cec3bc;--read-ink:#ded7d2;--glass:rgba(48,44,43,.9);--glass-edge:rgba(222,215,210,.2);}
+html[data-season=autumn][data-phase=night]{background:#302c2b;}
+body[data-season=autumn][data-phase=night] .weather-readout{color:#ded7d2;}
 body[data-season=autumn][data-phase=night]:is([data-weather=clear],[data-weather=partly-cloudy],[data-weather=cloudy]) .landscape{--cloud-rgb:146,132,122;}
 body[data-season=winter][data-phase=dawn]{--paper:#323c4e;--surface:#4a5364;--text:#eceff4;--muted:#b9c5d5;--line:#555e6e;--accent:#8eaac7;--sky-top:#29364d;--sky-bottom:#5c667e;--sun:#e5e9f0;--hill-back:#73859b;--hill-front:#566b83;--particle:#d8dee9;--hero-ink:#eceff4;--hero-muted:#d9dde3;--read-ink:#eceff4;--glass:rgba(50,60,78,.9);--glass-edge:rgba(236,239,244,.2);}
 html[data-season=winter][data-phase=dawn]{background:#323c4e;}
@@ -160,3 +160,7 @@ body[data-weather-dark=true][data-phase=day] {--hero-ink:#eceff4;--hero-muted:#d
 body[data-weather-dark=true][data-phase=day] .landscape .weather-readout {color:#eceff4;}
 body.lightning-flash .landscape .weather-readout,
 body.lightning-flash .season-copy {color:#26363d!important;}
+
+/* Wind is expressed through cloud advection and precipitation trajectories,
+   not artificial horizontal speed lines. */
+body .landscape .weather-drop.wind {display:none!important;}

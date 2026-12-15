@@ -331,7 +331,7 @@ with (state/'lock').open('a') as lock:
     terminal_surfaces = {
         'spring': {'dawn': '343b4f', 'day': 'dfe8e4', 'dusk': '3c3548', 'night': '26333b'},
         'summer': {'dawn': '393d48', 'day': 'eee6d4', 'dusk': '41383a', 'night': '252d39'},
-        'autumn': {'dawn': '403933', 'day': 'e4d8c0', 'dusk': '40332f', 'night': '302e2c'},
+        'autumn': {'dawn': '383330', 'day': 'ded6d0', 'dusk': '3d312f', 'night': '302c2b'},
         'winter': {'dawn': '344153', 'day': 'ced9e5', 'dusk': '363c50', 'night': '2b3544'},
     }
     terminal_bg = terminal_surfaces[season][phase]
@@ -374,7 +374,7 @@ with (state/'lock').open('a') as lock:
         if result.stdout.strip() != 'ok':
             raise RuntimeError(f'Hyprland did not confirm palette update: {result.stdout}')
         applied = state/'applied'
-        stamp = 'v056:'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+':'+digest+':'+motion
+        stamp = 'v057:'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+':'+digest+':'+motion
         if not applied.exists() or applied.read_text() != stamp:
             try:
                 theme_cursor = seasonal_cursor(name, accent, bg)

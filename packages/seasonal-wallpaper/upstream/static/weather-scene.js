@@ -1,17 +1,101 @@
 /* Weather geometry is procedural, not a reconstruction of actual cloud positions.
- * All paths share a 580 x 240 coordinate system and are scaled uniformly.
+ * Cached density textures share a 580 x 240 coordinate system, scaled uniformly.
  * Model quantities are independent: cover, liquid/snow rate and wind. */
 (function(root){
   'use strict';
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const number=(n,fallback=0)=>typeof n==='number'&&Number.isFinite(n)?n:fallback;
   const frac=n=>n-Math.floor(n);
-  const fairPaths=["M52 165 C31 152 42 115 70 107 C92 99 104 104 116 110 C115 80 144 52 177 59 C193 31 249 34 271 71 C300 51 353 59 374 97 C405 70 457 82 465 119 C497 108 529 125 529 151 C536 177 509 195 481 190 L107 194 C82 195 60 188 52 165 Z","M49 160 C32 139 48 119 73 117 C89 83 119 75 143 91 C162 53 213 53 235 88 C269 41 328 54 344 95 C381 82 420 102 426 119 C458 105 506 122 515 154 C521 181 496 190 468 191 L108 191 C83 195 57 183 49 160 Z","M55 166 C34 153 42 123 68 116 C80 102 101 95 121 103 C139 68 172 65 194 84 C213 45 277 43 298 86 C325 65 363 69 385 101 C411 92 445 104 458 127 C491 117 527 134 525 161 C520 187 488 192 463 190 L105 191 C82 193 61 184 55 166 Z","M44 167 C30 149 42 124 71 119 C89 89 127 76 155 99 C183 64 233 65 251 96 C275 49 325 43 352 88 C389 67 432 90 444 116 C492 110 534 132 525 166 C516 189 488 196 457 193 L101 191 C72 190 52 185 44 167 Z","M60 165 C46 142 59 117 88 117 C102 88 139 83 161 101 C182 54 245 47 274 82 C307 47 363 55 378 102 C418 91 459 103 476 126 C507 124 531 143 520 171 C509 189 487 193 463 191 L107 194 C84 193 69 183 60 165 Z"];
-  const rainPaths=[
-    'M43 171 C26 153 38 127 64 116 C72 92 94 82 118 88 C127 61 153 47 181 59 C193 30 242 26 269 56 C295 47 329 61 343 86 C374 66 410 81 427 106 C466 94 516 113 530 141 C545 166 526 191 493 193 L87 193 C63 193 48 185 43 171 Z',
-    'M40 166 C28 142 47 118 75 110 C92 83 126 80 150 94 C158 66 189 55 215 68 C235 30 287 30 313 65 C342 46 385 65 397 96 C431 82 468 102 481 117 C511 109 540 139 530 164 C524 185 506 193 478 193 L88 193 C62 193 43 184 40 166 Z',
-    'M48 174 C33 153 43 124 72 117 C86 91 113 85 138 96 C153 67 183 59 207 71 C229 44 260 40 285 57 C309 27 359 39 378 78 C409 68 445 88 455 111 C495 102 529 126 530 152 C534 177 512 192 482 194 L94 194 C70 194 51 185 48 174 Z'
-  ];
+  // A small 2-D density-field renderer. Textures are generated once, not
+  // per frame. Coordinates retain the original 580:240 world-space ratio.
+  const fairVariants=5,rainVariants=3,TX=348,TY=144;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function smooth(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+  function hash(x,y,seed){
+    let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(seed,1274126177);
+    h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;
+  }
+  function noise(x,y,seed){
+    const ix=Math.floor(x),iy=Math.floor(y),fx=smooth(0,1,x-ix),fy=smooth(0,1,y-iy);
+    return lerp(lerp(hash(ix,iy,seed),hash(ix+1,iy,seed),fx),
+      lerp(hash(ix,iy+1,seed),hash(ix+1,iy+1,seed),fx),fy);
+  }
+  function fbm(x,y,seed){
+    return .57*noise(x,y,seed)+.27*noise(x*2.07,y*2.07,seed+17)
+      +.11*noise(x*4.19,y*4.19,seed+39)+.05*noise(x*8.3,y*8.3,seed+71);
+  }
+  function densityTexture(wet,variant,stage=0){
+    const seed=100+variant*37+(wet?700:0),density=new Float32Array(TX*TY);
+    // Shared macroscopic envelope; fine detail changes between two stages.
+    // Rain banks have lower, broader bodies; fair-weather clouds grow upward.
+    const lobes=[];
+    for(let i=0;i<7;i++){
+      const x=.14+i*.12+(hash(i,2,seed)-.5)*.045;
+      const y=(wet?.49:.47)+(hash(i,3,seed)-.5)*(wet?.16:.26);
+      const rx=.14+hash(i,4,seed)*.075;
+      const ry=(wet?.18:.20)+hash(i,5,seed)*(wet?.09:.18);
+      lobes.push([x,y,rx,ry]);
+    }
+    for(let j=0;j<TY;j++)for(let i=0;i<TX;i++){
+      const x=(i+.5)/TX,y=(j+.5)/TY;
+      const nx=x+(noise(x*6,y*6,seed+9)-.5)*.052;
+      const ny=y+(noise(x*8,y*8,seed+11)-.5)*.075;
+      let envelope=0;
+      for(const [cx,cy,rx,ry] of lobes){
+        const d=((nx-cx)/rx)**2+((ny-cy)/ry)**2;
+        envelope=Math.max(envelope,1-Math.sqrt(d));
+      }
+      // A low continuous base joins the billows without a flat vector edge.
+      const base=1-Math.sqrt(((nx-.5)/.43)**2+((ny-(wet?.65:.62))/(wet?.18:.145))**2);
+      envelope=Math.max(envelope,base*.89);
+      const coarse=fbm(x*10,y*6,seed+stage*5);
+      const detail=fbm(x*28,y*17,seed+83+stage*3);
+      const d=envelope*.91+(coarse-.48)*.53+(detail-.5)*.17;
+      const edge=smooth(.045,.15,x)*smooth(.045,.15,1-x)*smooth(.015,.09,y)*smooth(.04,.13,1-y);
+      density[j*TX+i]=clamp(smooth(-.04,.43,d)*edge,0,1);
+    }
+    return density;
+  }
+  // Emission points must be inside dense cloud material in both morph stages.
+  // Choose the lower third, not an arbitrary geometric baseline.
+  function emissionPoints(first,second){
+    const points=[];
+    for(let i=48;i<TX-48;i+=5){
+      for(let j=Math.floor(TY*.82);j>=Math.floor(TY*.40);j--){
+        const k=j*TX+i;
+        if(first[k]>.78&&second[k]>.78&&first[k-3*TX]>.78&&second[k-3*TX]>.78){
+          points.push([(i+.5)/TX*580,(j+.5)/TY*240]);break;
+        }
+      }
+    }
+    return points;
+  }
+  const textures=new Map();
+  function cloudTexture(wet,variant){
+    const key=Number(wet)+':'+variant;
+    if(!textures.has(key)){
+      const frames=[densityTexture(wet,variant,0),densityTexture(wet,variant,1)];
+      textures.set(key,{frames,points:wet?emissionPoints(...frames):[]});
+    }
+    return textures.get(key);
+  }
+  function shadeTexture(density,lighting,wet){
+    const rgba=new Uint8ClampedArray(TX*TY*4);
+    for(let y=0;y<TY;y++)for(let x=0;x<TX;x++){
+      const k=y*TX+x,d=density[k];if(d<.003)continue;
+      // Approximate self-shadowing and upper-left illumination by sampling
+      // material upstream of the light, then shade by optical thickness.
+      const sample=(dx,dy)=>density[clamp(y+dy,0,TY-1)*TX+clamp(x+dx,0,TX-1)];
+      const occlusion=(sample(-4,-5)+sample(-9,-12)+sample(-17,-20))/3;
+      const normal=(d-sample(-3,-4))*.20;
+      const shadow=clamp(.24*occlusion+.28*smooth(.28,.92,y/TY)+.13*d-normal,0,.92);
+      for(let c=0;c<3;c++){
+        rgba[k*4+c]=clamp(lerp(lighting.upper[c],lighting.lower[c],shadow*1.35)*(wet?.98:1),0,255);
+      }
+      rgba[k*4+3]=Math.round(255*Math.pow(d,.82));
+    }
+    return rgba;
+  }
   function weatherModel(data={}){
     const condition=['clear','partly-cloudy','cloudy','fog','rain','storm','snow'].includes(data.condition)?data.condition:'clear';
     const fallback={clear:0,'partly-cloudy':40,cloudy:95,fog:60,rain:80,storm:90,snow:80};
@@ -37,9 +121,9 @@
     return Array.from({length:count},(_,i)=>{
       const r=frac(i*.618033+.21);
       const emit=model.wet&&Math.floor((i+1)*emitters/count)>Math.floor(i*emitters/count);
-      return {id:i,emit,variant:emit?i%rainPaths.length:i%fairPaths.length,
+      return {id:i,emit,variant:emit?i%rainVariants:i%fairVariants,
         scale:.86+r*.28,depth:[.84,1,1.16][i%3],
-        slot:(i+.5)/count,altitude:.025+frac(i*.417+.05)*.115,travel:0};
+        slot:(i+.5+(r-.5)*.35)/count,altitude:.018+frac(i*.417+.05)*(model.cover>80?.105:.19),travel:0};
     });
   }
   // Wrap the centre, not the whole bounding box. Draw matching edge copies;
@@ -74,7 +158,7 @@
     return {upper,lower};
   }
   function colour(rgb,factor){return 'rgb('+rgb.map(v=>Math.round(clamp(v*factor,0,255))).join(',')+')';}
-  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,cloudLighting,fairPaths,rainPaths};
+  const exports={weatherModel,particleDensity,cloudSpeed,cloudLayout,cloudGeometry,visibleEmission,cloudLighting,cloudTexture,shadeTexture,fairVariants,rainVariants,TX,TY};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.NixSeasonWeatherModel=exports;
   if(typeof document==='undefined')return;
@@ -84,17 +168,8 @@
       this.clouds=[];this.drops=[];this.sprites=new Map();this.frame=0;this.last=0;this.wind=0;this.paused=false;
       this.budget=[0,0];this.W=0;this.H=0;this.dpr=1;this.ready=false;
       this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
-      this.paths={fair:fairPaths.map(p=>new Path2D(p)),rain:rainPaths.map(p=>new Path2D(p))};
-      this.probe=document.createElement('canvas').getContext('2d');
-      this.emission=this.paths.rain.map(path=>{
-        const pts=[];
-        for(let x=120;x<=460;x+=10){
-          for(let y=190;y>=100;y-=2){
-            if(this.probe.isPointInPath(path,x,y-8)){pts.push([x,y-8]);break;}
-          }
-        }
-        return pts;
-      });
+      this.time=0;
+      this.emission=Array.from({length:rainVariants},(_,i)=>cloudTexture(true,i).points);
       this.resize=()=>{this.W=canvas.clientWidth;this.H=canvas.clientHeight;this.dpr=Math.min(2,window.devicePixelRatio||1);
         canvas.width=Math.max(1,Math.round(this.W*this.dpr));canvas.height=Math.max(1,Math.round(this.H*this.dpr));this.draw();};
       this.observer=new ResizeObserver(this.resize);this.observer.observe(canvas);
@@ -106,7 +181,7 @@
     setWeather(data){
       const next=weatherModel(data);
       const old=this.model;
-      const key=m=>[Math.ceil(m.cover/100*12),m.wet,m.condition,m.showers,m.cover].join(':');
+      const key=m=>[m.cover,m.condition,cloudLayout(m).map(c=>Number(c.emit)).join('')].join(':');
       if(!this.ready||key(old)!==key(next)){
         const previous=this.clouds;
         this.clouds=cloudLayout(next);
@@ -146,6 +221,7 @@
       this.drops.push({x:x/this.W,y:y/this.H,snow,age:0,vy:snow?.07+Math.random()*.05:.65+Math.random()*.36,seed:Math.random()*10});
     }
     advance(dt){
+      this.time+=dt;
       this.wind+=(this.model.wind-this.wind)*(1-Math.exp(-dt*3));
       for(const c of this.clouds)c.travel+=cloudSpeed(this.wind)*c.depth*dt;
       let points=null;
@@ -163,33 +239,14 @@
       const key=[c.emit,c.variant,lighting.upper.join(','),lighting.lower.join(',')].join(':');
       if(this.sprites.has(key))return this.sprites.get(key);
       if(this.sprites.size>64)this.sprites.clear();
-      const image=document.createElement('canvas');image.width=620;image.height=280;
-      const g=image.getContext('2d');g.translate(20,20);
-      const path=(c.emit?this.paths.rain:this.paths.fair)[c.variant];
-      // A shared cloud-lighting field: only optical thickness and local shape
-      // vary slightly. No independent white/grey or seasonal hue assignments.
-      const factor=c.emit?.97:1;
-      const gradient=g.createLinearGradient(0,38,0,195);
-      gradient.addColorStop(0,colour(lighting.upper,factor));
-      gradient.addColorStop(.52,colour(lighting.upper,factor*.96));
-      gradient.addColorStop(1,colour(lighting.lower,factor));
-      g.fillStyle=gradient;g.filter='blur(4px)';g.fill(path);
-      g.save();g.clip(path);g.filter='none';
-      // Subtle volumetric lobes, all illuminated from the upper left.
-      for(let i=0;i<5;i++){
-        const x=95+i*96+frac((i+1)*(c.variant+1)*.618)*36;
-        const y=82+frac((i+2)*(c.variant+2)*.417)*47;
-        const highlight=g.createRadialGradient(x-12,y-17,4,x,y,76);
-        highlight.addColorStop(0,'rgba(255,255,255,.10)');
-        highlight.addColorStop(.58,'rgba(255,255,255,.035)');
-        highlight.addColorStop(1,'rgba(255,255,255,0)');
-        g.fillStyle=highlight;g.fillRect(x-80,y-80,160,160);
-      }
-      const shadow=g.createLinearGradient(0,114,0,196);
-      shadow.addColorStop(0,'rgba(0,0,0,0)');shadow.addColorStop(1,'rgba(0,0,0,.08)');
-      g.fillStyle=shadow;g.fillRect(0,110,580,90);
-      g.restore();
-      this.sprites.set(key,image);return image;
+      const images=cloudTexture(c.emit,c.variant).frames.map(density=>{
+        const image=document.createElement('canvas');image.width=TX;image.height=TY;
+        const g=image.getContext('2d');
+        const pixels=g.createImageData(TX,TY);
+        pixels.data.set(shadeTexture(density,lighting,c.emit));g.putImageData(pixels,0,0);
+        return image;
+      });
+      this.sprites.set(key,images);return images;
     }
     draw(){
       if(!this.ctx||!this.W||!this.H)return;
@@ -208,17 +265,24 @@
         const x=p.x*W,y=p.y*H;ctx.globalAlpha=Math.min(1,p.age*(p.snow?3:12))*(.45+p.seed*.025);
         if(p.snow){ctx.fillStyle='#eceff4';ctx.beginPath();ctx.arc(x,y,1+p.seed*.14,0,Math.PI*2);ctx.fill();}
         else{
-          const length=H*(.012+Math.min(m.rain/20,1)*.025);
+          const length=H*(.009+p.seed*.0015+Math.min(m.rain/20,1)*.012);
           const dx=(.005+this.wind*.013)*W*length/(p.vy*H);
-          ctx.strokeStyle=day&&m.cover<65?'#738ba3':'#d0e0ec';ctx.lineWidth=.85+Math.min(m.rain/20,1)*.4;
+          ctx.strokeStyle=day&&m.cover<65?'#738ba3':'#d0e0ec';ctx.lineWidth=clamp(W/2300,.55,1.35)*(.70+p.seed*.065);
           ctx.beginPath();ctx.moveTo(x-dx,y-length);ctx.lineTo(x,y);ctx.stroke();
         }
       }
       ctx.globalAlpha=1;
       for(const c of this.clouds){
-        const image=this.sprite(c,lighting);
-        ctx.globalAlpha=.94;
-        for(const g of this.geometry(c))ctx.drawImage(image,g.x-20*g.scale,g.y-20*g.scale,620*g.scale,280*g.scale);
+        const images=this.sprite(c,lighting);
+        const blend=.5+.5*Math.sin(this.time*(.035+this.wind*.002)+c.id*1.71);
+        // The soft density envelope remains shared; turbulence evolves slowly.
+        // Drawing both layers is much cheaper than recomputing a noise field.
+        for(const g of this.geometry(c)){
+          ctx.globalAlpha=.96;
+          ctx.drawImage(images[0],g.x,g.y,g.width,g.height);
+          ctx.globalAlpha=blend*.66;
+          ctx.drawImage(images[1],g.x,g.y,g.width,g.height);
+        }
       }
       ctx.globalAlpha=1;
     }
