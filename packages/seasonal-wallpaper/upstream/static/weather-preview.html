@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-phase="day" data-season="autumn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NixSeason weather renderer test</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/wallpaper.css">
+  <script src="/weather-scene.js" defer></script>
+  <script src="/wallpaper.js" defer></script>
+<style>
+html,body{height:auto!important;min-height:100%;overflow:auto!important;user-select:auto!important;pointer-events:auto!important}
+body{margin:0 auto!important;max-width:1280px;padding:20px!important;background:#202733!important;color:#eceff4!important}
+#preview-stage{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:12px;min-height:270px;isolation:isolate}
+body #preview-stage .landscape{position:absolute!important;inset:0;width:100%;height:100%}
+body #preview-stage .layout.wallpaper-layout{position:absolute;inset:0;height:100%;padding:5%;max-width:none;min-width:0}
+body #preview-stage .landscape .celestial{top:23%;width:14%}
+body #preview-stage .layout .season-copy{width:55%;font-size:clamp(11px,1.3vw,17px)}
+body #preview-stage .landscape .weather-readout{top:9%;right:5%}
+body #preview-stage .landscape .weather-readout span:first-child{font-size:clamp(28px,5vw,62px)}
+#preview-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin-top:18px}
+#preview-controls label{display:flex;flex-direction:column;gap:6px;color:#eceff4;font:14px system-ui;margin:0}
+#preview-controls input,#preview-controls select,#preview-controls button{pointer-events:auto!important;color:#eceff4;background:#3b4252;border:1px solid #65758b;border-radius:7px;min-height:42px;width:100%;margin:0;box-sizing:border-box;font:16px system-ui;padding:8px}
+#preview-controls input[type=range]{accent-color:#88c0d0}
+#preview-controls button{cursor:pointer}
+.preview-note{color:#c5cfdd;font:13px/1.5 system-ui;margin:14px 0}
+</style>
+<script>
+window.demoState={lightning:false};
+window.nixseasonPreviewData=function(url){
+ const val=id=>document.getElementById(id).value;
+ const phase=val('preview-phase'),season=val('preview-season'),condition=val('preview-kind');
+ const cover=Number(val('preview-cover')),r=Number(val('preview-rate')),wind=Number(val('preview-wind'));
+ const wet=['rain','storm','snow'].includes(condition),rate=wet?r:0;
+ if(url==='/api/weather')return {available:true,condition,description:condition==='storm'?'Thunderstorms':condition==='rain'?'Local showers':condition==='snow'?'Snow':condition==='fog'?'Fog':cover>=85?'Overcast':cover?'Partly cloudy':'Clear',cloud_cover:cover,temperature_c:season==='winter'?3:season==='summer'?24:12,wind_speed_ms:wind,wind_kmh:wind*3.6,precipitation_rate_mmh:rate,rain_rate_mmh:condition==='snow'?0:rate,snow_rate_mmh:condition==='snow'?rate:0,showers_rate_mmh:condition==='rain'?rate:0,location:'Visual test · '+cover+'% cloud cover · '+rate.toFixed(1)+' mm/h'};
+ if(url==='/api/ambient')return {season,phase,timezone:'Europe/Amsterdam',dawn:'2026-12-15T07:40:00+01:00',dusk:'2026-12-15T17:10:00+01:00',sky:{moon:{illumination:.7,waxing:true}},twelve_week:{week:7,week_total:12,planning_season:season,week_start:'2026-12-14',week_end:'2026-12-20'}};
+ if(url==='/api/quotes')return {quote:null};
+ return {};
+};
+</script>
+</head>
+<body data-season="autumn" data-phase="day" data-weather="clear" data-windy="false">
+  <div id="preview-stage"><div class="landscape" aria-hidden="true">
+          <div class="stars"></div>
+          <div class="celestial" id="celestial" data-orb="none" hidden>
+            <div class="sunbeams" aria-hidden="true"></div>
+            <div class="sun-disc" id="sun-disc" hidden></div>
+            <svg class="moon-disc" id="moon-disc" viewBox="0 0 100 100" aria-hidden="true" hidden>
+              <circle cx="50" cy="50" r="49" class="moon-shadow"/>
+              <path id="moon-lit" class="moon-lit" />
+            </svg>
+          </div>
+          <svg class="cloud cloud-a" viewBox="0 0 580 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <path class="cloud-halo" d="M52 165 C31 152 42 115 70 107 C92 99 104 104 116 110 C115 80 144 52 177 59 C193 31 249 34 271 71 C300 51 353 59 374 97 C405 70 457 82 465 119 C497 108 529 125 529 151 C536 177 509 195 481 190 L107 194 C82 195 60 188 52 165 Z"/>
+            <path class="cloud-core" d="M52 165 C31 152 42 115 70 107 C92 99 104 104 116 110 C115 80 144 52 177 59 C193 31 249 34 271 71 C300 51 353 59 374 97 C405 70 457 82 465 119 C497 108 529 125 529 151 C536 177 509 195 481 190 L107 194 C82 195 60 188 52 165 Z"/>
+          </svg>
+          <svg class="cloud cloud-b" viewBox="0 0 580 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <path class="cloud-halo" d="M49 160 C32 139 48 119 73 117 C89 83 119 75 143 91 C162 53 213 53 235 88 C269 41 328 54 344 95 C381 82 420 102 426 119 C458 105 506 122 515 154 C521 181 496 190 468 191 L108 191 C83 195 57 183 49 160 Z"/>
+            <path class="cloud-core" d="M49 160 C32 139 48 119 73 117 C89 83 119 75 143 91 C162 53 213 53 235 88 C269 41 328 54 344 95 C381 82 420 102 426 119 C458 105 506 122 515 154 C521 181 496 190 468 191 L108 191 C83 195 57 183 49 160 Z"/>
+          </svg>
+          <svg class="cloud cloud-c" viewBox="0 0 580 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <path class="cloud-halo" d="M55 166 C34 153 42 123 68 116 C80 102 101 95 121 103 C139 68 172 65 194 84 C213 45 277 43 298 86 C325 65 363 69 385 101 C411 92 445 104 458 127 C491 117 527 134 525 161 C520 187 488 192 463 190 L105 191 C82 193 61 184 55 166 Z"/>
+            <path class="cloud-core" d="M55 166 C34 153 42 123 68 116 C80 102 101 95 121 103 C139 68 172 65 194 84 C213 45 277 43 298 86 C325 65 363 69 385 101 C411 92 445 104 458 127 C491 117 527 134 525 161 C520 187 488 192 463 190 L105 191 C82 193 61 184 55 166 Z"/>
+          </svg>
+          <svg class="cloud cloud-d" viewBox="0 0 580 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <path class="cloud-halo" d="M44 167 C30 149 42 124 71 119 C89 89 127 76 155 99 C183 64 233 65 251 96 C275 49 325 43 352 88 C389 67 432 90 444 116 C492 110 534 132 525 166 C516 189 488 196 457 193 L101 191 C72 190 52 185 44 167 Z"/>
+            <path class="cloud-core" d="M44 167 C30 149 42 124 71 119 C89 89 127 76 155 99 C183 64 233 65 251 96 C275 49 325 43 352 88 C389 67 432 90 444 116 C492 110 534 132 525 166 C516 189 488 196 457 193 L101 191 C72 190 52 185 44 167 Z"/>
+          </svg>
+          <svg class="cloud cloud-e" viewBox="0 0 580 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <path class="cloud-halo" d="M60 165 C46 142 59 117 88 117 C102 88 139 83 161 101 C182 54 245 47 274 82 C307 47 363 55 378 102 C418 91 459 103 476 126 C507 124 531 143 520 171 C509 189 487 193 463 191 L107 194 C84 193 69 183 60 165 Z"/>
+            <path class="cloud-core" d="M60 165 C46 142 59 117 88 117 C102 88 139 83 161 101 C182 54 245 47 274 82 C307 47 363 55 378 102 C418 91 459 103 476 126 C507 124 531 143 520 171 C509 189 487 193 463 191 L107 194 C84 193 69 183 60 165 Z"/>
+          </svg>
+          <canvas id="weather-scene" aria-hidden="true"></canvas>
+          <svg class="distant-horizon" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="ridge-far" d="M0 855 C100 849 160 824 240 810 C320 796 380 820 470 835 C560 852 640 835 720 824 C830 808 910 831 1000 840 V1000 H0 Z"/><path class="ridge-near" d="M0 910 C150 906 190 882 280 889 C390 901 440 903 550 888 C670 871 730 854 820 862 C910 869 950 881 1000 883 V1000 H0 Z"/></svg>
+          <div class="weather-haze"></div>
+          <div class="land land-far"></div>
+          <div class="land land-near"></div>
+          <div class="particles" id="particles"></div>
+          <!-- Rain, snow and wind particles must stay in the visible full-screen landscape. -->
+          <div class="weather-particles" id="weather-particles"></div>
+
+          <div class="storm-glow"></div>
+          <div class="weather-readout" id="weather-readout" aria-label="Local weather" hidden>
+            <span id="weather-temp"></span>
+            <span id="weather-description"></span>
+            <span id="weather-source"></span>
+          </div>
+        </div>
+
+
+
+  <div class="layout wallpaper-layout">
+    <main>
+      <section class="season-panel" aria-label="Season and Readwise quote">
+        <div class="season-copy">
+          <div class="overline" id="current-date"></div>
+          <div class="quote-trigger" id="quote-block" hidden><span id="quote-text" class="quote-text"></span><span class="quote-attribution" id="quote-attribution"></span></div>
+          <div class="week-status">
+            <div class="week-heading"><strong id="week-label">Week —</strong><span id="week-dates"></span></div>
+            <div class="week-track" id="week-track"></div>
+          </div>
+          <div class="sun-data"><span id="phase-label">Daylight</span><span class="dot-separator">·</span><span id="sun-times">Dawn — · Dusk —</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="preview-controls">
+<label>Season<select id="preview-season"><option>spring</option><option>summer</option><option>autumn</option><option selected>winter</option></select></label>
+<label>Daylight<select id="preview-phase"><option>dawn</option><option selected>day</option><option>dusk</option><option>night</option></select></label>
+<label>Weather<select id="preview-kind"><option value="rain" selected>Local showers</option><option value="storm">Thunderstorm</option><option value="snow">Snow</option><option value="clear">Dry</option><option value="fog">Fog</option></select></label>
+<label>Cloud cover <output id="preview-cover-label">30%</output><input id="preview-cover" type="range" min="0" max="100" step="5" value="30"></label>
+<label>Precipitation rate <output id="preview-rate-label">0.8 mm/h</output><input id="preview-rate" type="range" min="0" max="20" step=".1" value=".8"></label>
+<label>Wind speed <output id="preview-wind-label">4 m/s</output><input id="preview-wind" type="range" min="0" max="24" step="1" value="4"></label>
+<button id="preview-pause" type="button">Pause motion</button>
+</div>
+<p class="preview-note">The production renderer, original seasonal CSS and simulated weather inputs. Changes remain local to this browser tab. Cloud locations are procedural; lightning is disabled for this test.</p>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ let paused=false;
+ const update=()=>{
+  const val=id=>document.getElementById(id).value;
+  document.getElementById('preview-cover-label').textContent=val('preview-cover')+'%';
+  document.getElementById('preview-rate-label').textContent=Number(val('preview-rate')).toFixed(1)+' mm/h';
+  document.getElementById('preview-wind-label').textContent=val('preview-wind')+' m/s';
+  if(paused){paused=false;window.nixseasonSetPaused(false);document.getElementById('preview-pause').textContent='Pause motion';}
+  Promise.all([loadAmbient(),loadWeather()]).catch(console.warn);
+ };
+ document.querySelectorAll('#preview-controls select,#preview-controls input').forEach(e=>e.addEventListener('input',update));
+ document.getElementById('preview-pause').addEventListener('click',e=>{paused=!paused;window.nixseasonSetPaused(paused);e.target.textContent=paused?'Resume motion':'Pause motion';});
+});
+</script>
+</body>
+</html>

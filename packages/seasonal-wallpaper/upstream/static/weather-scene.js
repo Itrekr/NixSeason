@@ -159,7 +159,13 @@
       const body=document.body,flash=body.classList.contains('lightning-flash'),day=body.dataset.phase==='day'||flash;
       const css=getComputedStyle(this.canvas.parentElement);
       const raw=css.getPropertyValue('--cloud-rgb').trim().split(',').map(Number);
-      const fair=raw.length===3&&raw.every(Number.isFinite)?raw:day?[224,232,239]:[113,133,154];
+      const seasonalFair={
+        spring:day?[238,247,241]:[101,142,132],
+        summer:day?[250,241,222]:[149,137,130],
+        autumn:day?[242,233,220]:[143,116,120],
+        winter:day?[224,233,242]:[130,148,171]
+      };
+      const fair=seasonalFair[body.dataset.season]||(raw.length===3&&raw.every(Number.isFinite)?raw:day?[224,232,239]:[113,133,154]);
       const wet=flash?[158,169,180]:m.condition==='storm'?[77,91,109]:day?[135,153,172]:[82,100,122];
       // High cover can have a diffuse continuous layer, but isolated showers never do.
       if(m.cover>=85){

@@ -2,7 +2,7 @@
 const $=(id)=>document.getElementById(id);
 let ZONE='Europe/Amsterdam';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-const jsonGet=async(url)=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.json();};
+const jsonGet=async(url)=>{if(typeof window.nixseasonPreviewData==='function')return window.nixseasonPreviewData(url);const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.json();};
 const formatTime=(iso)=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:ZONE}).format(new Date(iso));
 const formatShortDate=(s)=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(`${s}T12:00:00Z`));
 const capitalise=(s)=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
