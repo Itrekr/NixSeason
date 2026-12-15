@@ -7,6 +7,7 @@
   <title>Seasonal Omarchy Wallpaper</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/wallpaper.css">
+  <script src="/weather-scene.js" defer></script>
   <script src="/wallpaper.js" defer></script>
 </head>
 <body data-season="autumn" data-phase="day" data-weather="clear" data-windy="false">
@@ -40,6 +41,8 @@
             <path class="cloud-halo" d="M60 165 C46 142 59 117 88 117 C102 88 139 83 161 101 C182 54 245 47 274 82 C307 47 363 55 378 102 C418 91 459 103 476 126 C507 124 531 143 520 171 C509 189 487 193 463 191 L107 194 C84 193 69 183 60 165 Z"/>
             <path class="cloud-core" d="M60 165 C46 142 59 117 88 117 C102 88 139 83 161 101 C182 54 245 47 274 82 C307 47 363 55 378 102 C418 91 459 103 476 126 C507 124 531 143 520 171 C509 189 487 193 463 191 L107 194 C84 193 69 183 60 165 Z"/>
           </svg>
+          <canvas id="weather-scene" aria-hidden="true"></canvas>
+          <svg class="distant-horizon" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="ridge-far" d="M0 855 C100 849 160 824 240 810 C320 796 380 820 470 835 C560 852 640 835 720 824 C830 808 910 831 1000 840 V1000 H0 Z"/><path class="ridge-near" d="M0 910 C150 906 190 882 280 889 C390 901 440 903 550 888 C670 871 730 854 820 862 C910 869 950 881 1000 883 V1000 H0 Z"/></svg>
           <div class="weather-haze"></div>
           <div class="land land-far"></div>
           <div class="land land-near"></div>

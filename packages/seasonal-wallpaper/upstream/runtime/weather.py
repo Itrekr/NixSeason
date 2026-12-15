@@ -78,7 +78,25 @@ def interpret(current):
         description = 'Windy · partly cloudy'
     elif windy:
         description += ' · windy'
+    # Current precipitation is an accumulation over the API's reported interval.
+    # Convert snowfall (cm) into approximate water-equivalent mm (7:1 ratio).
+    interval = _number(current.get('interval'), 900)
+    interval = interval if 0 < interval <= 86400 else 900
+    factor = 3600 / interval
+    total = max(0, _number(current.get('precipitation')))
+    liquid = max(0, _number(current.get('rain'))) + max(0, _number(current.get('showers')))
+    frozen = max(0, _number(current.get('snowfall'))) * 10 / 7
+    if liquid == 0 and frozen == 0:
+        if snow:
+            frozen = total
+        else:
+            liquid = total
     return {
+        'precipitation_interval_seconds': interval,
+        'precipitation_rate_mmh': round(total * factor, 3),
+        'rain_rate_mmh': round(liquid * factor, 3),
+        'showers_rate_mmh': round(max(0, _number(current.get('showers'))) * factor, 3),
+        'snow_rate_mmh': round(frozen * factor, 3),
         'condition': condition,
         'description': description,
         'windy': windy,

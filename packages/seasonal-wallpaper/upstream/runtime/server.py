@@ -17,7 +17,7 @@ PORT = int(os.getenv('SEASONAL_PORT', '8767'))
 VERSION = (Path(__file__).resolve().parent.parent / 'VERSION').read_text().strip()
 FILE_MAP = {'/': 'index.html', '/index.html': 'index.html',
             '/styles.css': 'styles.css', '/wallpaper.css': 'wallpaper.css',
-            '/wallpaper.js': 'wallpaper.js'}
+            '/wallpaper.js': 'wallpaper.js', '/weather-scene.js': 'weather-scene.js'}
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):

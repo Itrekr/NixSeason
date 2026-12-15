@@ -61,41 +61,24 @@ function renderSky(sky, phase) {
 
 const WIND_LINES_THRESHOLD_MS=8;
 const CLOUD_COUNTS={clear:0,'partly-cloudy':3,cloudy:11,fog:7,rain:10,storm:12,snow:9};
-let cloudsPrepared=false;
 let lightningTimer=null;
 let flashTimers=[];
 let flashCount=0;
-function populateClouds(){
-  if(cloudsPrepared)return;
-  cloudsPrepared=true;
-  const parent=document.querySelector('.landscape');
-  const seeds=Array.from(parent.querySelectorAll('svg.cloud'));
-  for(let i=0;i<7;i++){
-    const clone=seeds[(i+2)%seeds.length].cloneNode(true);
-    clone.classList.remove('cloud-a','cloud-b','cloud-c','cloud-d','cloud-e');
-    clone.classList.add('cloud-extra','cloud-extra-'+i);
-    parent.insertBefore(clone,document.querySelector('.weather-haze'));
-  }
-  const all=Array.from(document.querySelectorAll('.landscape svg.cloud'));
-  all.forEach((node,i)=>{
-    node.style.top=(3+(i*19)%61)+'%';
-    node.style.width=`clamp(290px,${28+(i*7)%20}vw,740px)`;
-    node.style.animationDelay=`${-(i*18+13)}s`;
-    node.dataset.active='false';
-  });
-}
-function setClouds(condition,windMs){
- populateClouds();
- const count=CLOUD_COUNTS[condition]??0;
- const all=Array.from(document.querySelectorAll('.landscape svg.cloud'));
- // Animate across viewport: a faster observed wind speed means faster travel.
- // Pixel motion is illustrative; absolute visual speed is not a physical simulation.
- const reference=180/(1+.20*Math.max(0,windMs));
- const order=[1,5,9,2,7,11,0,4,8,3,6,10];
- all.forEach((node,i)=>{
-   node.dataset.active=order.indexOf(i)<count?'true':'false';
-   node.style.animationDuration=(reference*(.83+(i%5)*.085)).toFixed(2)+'s';
- });
+const weatherScene = new NixSeasonWeatherScene($('weather-scene'));
+let latestWeather = {condition:'clear',cloud_cover:0};
+function syncWeatherAppearance(){
+  const m=NixSeasonWeatherModel.weatherModel(latestWeather);
+  const body=document.body;
+  body.dataset.cloudCover=String(m.cover);
+  body.dataset.overcast=String(m.cover>=85);
+  body.dataset.precipitating=String(m.wet);
+  body.dataset.snowing=String(m.snow>0||m.condition==='snow');
+  const storm=m.condition==='storm',flash=body.classList.contains('lightning-flash');
+  const dark=body.dataset.phase!=='day'||(storm&&m.cover>=75);
+  const mix=storm?Math.pow(m.cover/100,1.4):m.wet?.4*m.cover/100:0;
+  body.style.setProperty('--weather-shade',(mix*100).toFixed(2)+'%');
+  document.documentElement.style.colorScheme=flash?'light':dark?'dark':'light';
+  body.dataset.weatherDark=String(dark);
 }
 function addParticles(season, windMs){
  const parent=$('particles'); parent.replaceChildren();
@@ -167,16 +150,6 @@ function addParticles(season, windMs){
 
 function addWeatherParticles(condition,windMs){
  const layer=$('weather-particles');layer.replaceChildren();
- const kind=condition==='storm'?'rain':condition==='rain'||condition==='snow'?condition:null;
- const count=condition==='storm'?225:condition==='rain'?105:kind==='snow'?78:0;
- for(let i=0;i<count;i++){
-   const p=el('i',`weather-drop ${kind}`);
-   p.style.setProperty('--x',((i*53+17)%99)+'%');
-   p.style.setProperty('--delay',(-((i*.19)%4))+'s');
-   p.style.setProperty('--duration',(kind==='rain'?(condition==='storm'?.72+(i%8)*.075:1.05+(i%8)*.115):8+(i%9)*1.3)+'s');
-   p.style.setProperty('--size',(2+(i%4))+'px');
-   layer.append(p);
- }
  if(windMs>=WIND_LINES_THRESHOLD_MS){
    const num=windMs>=18?30:windMs>=12?22:14;
    for(let i=0;i<num;i++){
@@ -194,6 +167,7 @@ window.nixseasonSetPaused = function(paused) {
   paused = Boolean(paused);
   if (paused === nixseasonPaused) return true;
   nixseasonPaused = paused;
+  weatherScene.setPaused(paused);
   document.documentElement.classList.toggle('nixseason-paused', paused);
   if (paused) {
     stopLightning();
@@ -212,6 +186,7 @@ function stopLightning(){
  for(const id of flashTimers)clearTimeout(id);
  flashTimers=[];
  document.body.classList.remove('lightning-flash');
+ syncWeatherAppearance();
 }
 function doLightning(){
  if(nixseasonPaused)return;
@@ -221,7 +196,7 @@ function doLightning(){
  flashTimers=[];
  const change=(on)=>{
    document.body.classList.toggle('lightning-flash',on);
-   document.documentElement.style.colorScheme=on?'light':'dark';
+   syncWeatherAppearance();
  };
  change(true);
  flashTimers.push(setTimeout(()=>change(false),260));
@@ -255,6 +230,10 @@ async function loadWeather(){
                  fog:'Fog',rain:'Rain',snow:'Snow',storm:'Thunderstorms'};
    data={...data,available:true,condition:PREVIEW_WEATHER,
      description:labels[PREVIEW_WEATHER], temperature_c:Number(data.temperature_c??12),
+     cloud_cover:({clear:0,'partly-cloudy':40,cloudy:95,fog:60,rain:45,snow:85,storm:95})[PREVIEW_WEATHER],
+     precipitation_rate_mmh:({rain:1.2,snow:1,storm:8})[PREVIEW_WEATHER]||0,
+     rain_rate_mmh:({rain:1.2,storm:8})[PREVIEW_WEATHER]||0,
+     snow_rate_mmh:PREVIEW_WEATHER==='snow'?1:0,
      wind_kmh:PREVIEW_WEATHER==='storm'?48:PREVIEW_WEATHER==='rain'?15:
               Number(data.wind_kmh??0),location:data.location||'Preview'};
  }
@@ -266,7 +245,9 @@ async function loadWeather(){
  const status=`${condition}:${windMs}`;
  const changed=status!==lastWeather;lastWeather=status;
  document.body.dataset.weather=condition;
- document.documentElement.style.colorScheme=condition==='storm'||document.body.dataset.phase!=='day'?'dark':'light';
+ latestWeather=data.available?{...data,condition,wind_ms:windMs}:{condition:'clear',cloud_cover:0,wind_ms:0};
+ syncWeatherAppearance();
+ weatherScene.setWeather(latestWeather);
  document.body.dataset.windy=String(windMs>=WIND_LINES_THRESHOLD_MS);
  document.body.dataset.windMs=windMs.toFixed(1);
  const readout=$('weather-readout');readout.hidden=!data.available;
@@ -275,7 +256,6 @@ async function loadWeather(){
    $('weather-description').textContent=data.description;
    $('weather-source').textContent=`${data.location || "Weather"} · Wind ${windMs.toFixed(1)} m/s`;
  }
- setClouds(condition,windMs);
  if(changed) addParticles(document.body.dataset.season || 'autumn', windMs);
  if(changed){addWeatherParticles(condition,windMs);scheduleLightning();}
  return data.available === true;
@@ -295,7 +275,7 @@ async function loadAmbient(){
   document.body.dataset.phase=data.phase;
   document.documentElement.dataset.phase=data.phase;
   document.documentElement.dataset.season=data.season;
-  document.documentElement.style.colorScheme=data.phase==='day'?'light':'dark';
+  syncWeatherAppearance();
   renderSky(data.sky,data.phase);
   if(data.twelve_week)renderWeek(data.twelve_week);
   updateClock();
